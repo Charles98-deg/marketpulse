@@ -4,6 +4,12 @@ import { createClient } from "@/lib/supabase/server";
 const allowedSymbols = ["NAS100", "US30", "US500", "XAUUSD"] as const;
 type Instrument = (typeof allowedSymbols)[number];
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return privateJson(body, { ...init, headers });
+}
+
 async function getAuthenticatedClient() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
