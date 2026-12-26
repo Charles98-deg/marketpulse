@@ -3,7 +3,7 @@ import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
-const PROMPT_VERSION = "marketpulse-event-analysis-v1";
+const PROMPT_VERSION = "marketpulse-event-analysis-v2";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1/interactions";
 
 export type InstrumentAnalysis = {
@@ -47,6 +47,9 @@ type AnalysisInput = {
   affectedInstruments: string[];
   facts: string[];
   category: string;
+  verification: "confirmed" | "developing" | "unverified";
+  verificationReason: string;
+  uncertainty: string[];
 };
 
 type AnalysisResult =
@@ -131,7 +134,7 @@ const getCachedPrimaryFeed = unstable_cache(
 
 const getCachedAnalysis = unstable_cache(
   async (input: AnalysisInput): Promise<EventAnalysis> => generateGeminiAnalysis(input),
-  ["marketpulse-gemini-event-analysis-v1"],
+  ["marketpulse-gemini-event-analysis-v2"],
   { revalidate: 21_600 },
 );
 
@@ -149,6 +152,9 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
     "For each affected instrument, state what observable evidence could support the scenario and what contrary evidence could weaken it.",
     "If the source summary is too thin to support a specific conclusion, say that the evidence is insufficient and identify the missing information.",
     "Separate source facts from your interpretation. Use cautious language and explain uncertainty.",
+    "An official-source confirmation proves that a publisher issued a statement; it does not independently prove every claim inside it.",
+    "Respect the supplied verification state, verification reason and uncertainty. Never upgrade developing or unverified claims into confirmed facts.",
+    "For government statements, distinguish the fact that the statement was published from the truth of the statement's underlying claims.",
     "Return only the JSON object matching the supplied schema.",
   ].join(" ");
 
@@ -157,6 +163,7 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
     event: input,
     constraints: [
       "Treat the publisher and timestamps as source metadata, not evidence of market impact.",
+      "Preserve the supplied verification state and explain any limitations from the uncertainty list.",
       "Do not supplement the source record from memory with specific current facts.",
       "Do not state that NAS100, US30, US500 or XAUUSD moved unless the supplied evidence contains actual observations. It does not.",
       "A conditional scenario must be phrased as an if/then possibility, never as a forecast.",
@@ -301,6 +308,9 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     affectedInstruments: event.affectedInstruments,
     facts: event.facts,
     category: event.category,
+    verification: event.verification,
+    verificationReason: event.verificationReason,
+    uncertainty: event.uncertainty,
   };
 
   const cachedAnalysis = await getCachedAnalysis(input);
