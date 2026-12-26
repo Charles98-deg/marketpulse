@@ -46,7 +46,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 4 — Primary-source event stream and account foundation.** The terminal combines official BLS scheduled releases and Federal Reserve monetary-policy announcements. It also retrieves BLS monthly CPI, unemployment and employment observations. Supabase SSR clients, an email/password auth flow, an initial PostgreSQL migration and row-level security policies are prepared. The Supabase project is not yet connected, so database execution and sign-in are not yet operational. Broad headline ingestion, market quotes and AI analysis remain under development. BLS observations are not intraday market data.
+**Phase 4 — Primary-source event stream and account foundation.** The terminal combines official BLS scheduled releases and Federal Reserve monetary-policy announcements. It also retrieves BLS monthly CPI, unemployment and employment observations. Supabase SSR clients, an email/password auth flow, an initial PostgreSQL migration and row-level security policies are prepared. The Supabase project is not yet connected, so database execution and sign-in are not yet operational. A server-side Gemini interpretation path is implemented for published Federal Reserve announcements (API key required); it is constrained to conditional instrument channels and never invents market confirmation. Broad headline ingestion and market quotes remain under development. BLS observations are not intraday market data.
 
 ## Documentation
 
