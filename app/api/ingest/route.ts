@@ -68,7 +68,6 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json(
     {
-      status: "stored",
       fetchedAt: feed.fetchedAt,
       ...persistence,
       sources: feed.sources,
