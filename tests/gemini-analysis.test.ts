@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("../lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
 import { parseAnalysisOutput } from "../lib/ai/gemini-analysis";
 
 const allowed = ["NAS100", "US30", "US500", "XAUUSD"];
