@@ -186,6 +186,7 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         publisher: announcement.publisher,
         publishedAt: announcement.publishedAt,
         eventAt: null,
+        eventTimePrecision: null,
         receivedAt,
         state: "published",
         verification: "confirmed",
