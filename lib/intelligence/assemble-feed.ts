@@ -2,6 +2,7 @@ import { fetchBlsCalendar } from "@/lib/sources/bls-calendar";
 import { fetchBlsNewsFeeds } from "@/lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "@/lib/sources/bea-news";
 import { fetchFomcCalendar } from "@/lib/sources/fomc-calendar";
+import { fetchStateDepartmentFeed } from "@/lib/sources/state-department";
 import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type {
   EventSourceStatus,
@@ -15,11 +16,12 @@ export type FeedAssembly = {
 };
 
 export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
-  const [blsResult, blsNewsResult, beaNewsResult, fomcResult, fedResult] = await Promise.allSettled([
+  const [blsResult, blsNewsResult, beaNewsResult, fomcResult, stateResult, fedResult] = await Promise.allSettled([
     fetchBlsCalendar(),
     fetchBlsNewsFeeds(),
     fetchBeaPceNewsFeed(),
     fetchFomcCalendar(),
+    fetchStateDepartmentFeed(),
     fetchFederalReserveFeed(),
   ]);
 
@@ -229,6 +231,61 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
       status: "unavailable",
       checkedAt: null,
       message: "The official FOMC meeting calendar could not be retrieved.",
+    });
+  }
+
+  if (stateResult.status === "fulfilled") {
+    const stateFeed = stateResult.value;
+    sources.push({
+      id: stateFeed.source.id,
+      publisher: stateFeed.source.publisher,
+      status: "available",
+      checkedAt: stateFeed.source.checkedAt,
+    });
+
+    for (const release of stateFeed.releases) {
+      const facts = [
+        release.summary,
+        "Publisher timestamp: " + release.publishedAt,
+      ];
+      if (release.documentType) facts.push("Document type: " + release.documentType);
+      if (release.location) facts.push("Location stated by publisher: " + release.location);
+
+      events.push({
+        id: release.id,
+        sourceId: release.sourceId,
+        sourceRecordId: release.sourceRecordId,
+        sourceType: "official_announcement",
+        category: "Geopolitics",
+        title: release.title,
+        summary: release.summary,
+        publisher: release.publisher,
+        publishedAt: release.publishedAt,
+        eventAt: null,
+        eventTimePrecision: null,
+        receivedAt: stateFeed.source.checkedAt,
+        state: "published",
+        verification: "confirmed",
+        verificationReason: "This publication appears in the official U.S. Department of State RSS feed. This confirms publication, not independent corroboration of every underlying claim.",
+        affectedInstruments: release.affectedInstruments,
+        facts,
+        interpretation: "This is an official U.S. foreign-policy publication. The underlying claims and any market consequences have not been independently corroborated by this source alone.",
+        uncertainty: [
+          "Official publication does not independently establish every underlying factual claim.",
+          "No independent corroborating publisher or primary operational evidence is attached.",
+          "No market-price, yield, dollar-index or volatility observations are connected.",
+        ],
+        sourceUrl: release.sourceUrl,
+        isIllustrative: false,
+      });
+    }
+  } else {
+    sources.push({
+      id: "state-department-press-rss",
+      publisher: "U.S. Department of State",
+      status: "unavailable",
+      checkedAt: null,
+      message: "The official State Department press release feed could not be retrieved.",
     });
   }
 
