@@ -22,7 +22,7 @@ The first milestone is a functional event-intelligence workspace with:
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
-The primary-source layer now includes three BLS monthly economic series, the official BLS upcoming release calendar and the Federal Reserve's monetary-policy RSS feed. The separate general event stream remains illustrative; no broad multi-publisher breaking-news feed or market-price provider is connected.
+The primary-source layer now includes three BLS monthly economic series, the official BLS upcoming release calendar and the Federal Reserve's monetary-policy RSS feed. The unified event stream combines BLS scheduled releases and Federal Reserve announcements. No broad multi-publisher breaking-news feed or market-price provider is connected.
 
 ## Technology
 
@@ -46,7 +46,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 3 — First primary-source adapter.** The terminal now includes server-side BLS data and release-calendar adapters plus an official Federal Reserve monetary-policy RSS adapter. Source-specific loading, provenance and failure states are implemented. The general event stream still uses fictional walkthrough fixtures. Broad headline ingestion, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
+**Phase 3 — First primary-source adapter.** The terminal now includes server-side BLS data and release-calendar adapters plus an official Federal Reserve monetary-policy RSS adapter. The event stream combines both primary sources, with provenance, local-time display, filtering, partial-source failure handling and no demo-data substitution. Broad headline ingestion, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
 
 ## Documentation
 
