@@ -138,6 +138,7 @@ export function EventResearchNote({
         </div>
         {noteId && <span className="research-note-saved">Saved</span>}
       </div>
+      <p className="research-note-hint">Private to your account. Do not store passwords, API keys or account credentials here.</p>
 
       {status === "loading" ? (
         <p className="research-note-message">Loading your private note…</p>
