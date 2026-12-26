@@ -88,7 +88,7 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   const eventId = new URL(request.url).searchParams.get("eventId");
-  if (!validEventId(eventId)) {
+  if (!isValidResearchEventId(eventId)) {
     return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
   }
 
