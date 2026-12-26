@@ -20,7 +20,7 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("saved_events")
-    .select("event_id,created_at,events(id,title,category,publisher,source_url,published_at,event_at)")
+    .select("event_id,created_at")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -28,16 +28,40 @@ export async function GET() {
     return NextResponse.json({ error: "Saved events could not be loaded." }, { status: 500 });
   }
 
+  const eventIds = (data ?? []).map((item) => item.event_id);
+  let savedEvents: Array<{
+    id: string;
+    title: string;
+    category: string;
+    publisher: string;
+    source_url: string;
+    published_at: string | null;
+    event_at: string | null;
+    createdAt: string;
+  }> = [];
+
+  if (eventIds.length > 0) {
+    const { data: eventRows, error: eventError } = await supabase
+      .from("events")
+      .select("id,title,category,publisher,source_url,published_at,event_at")
+      .in("id", eventIds);
+
+    if (eventError) {
+      return NextResponse.json({ error: "Saved event details could not be loaded." }, { status: 500 });
+    }
+
+    const createdAtById = new Map((data ?? []).map((item) => [item.event_id, item.created_at]));
+    savedEvents = (eventRows ?? []).map((event) => ({
+      ...event,
+      createdAt: createdAtById.get(event.id) ?? "",
+    }));
+  }
+
   return NextResponse.json({
     enabled: true,
-    eventIds: (data ?? []).map((item) => item.event_id),
+    eventIds,
     savedCount: data?.length ?? 0,
-    savedEvents: (data ?? []).flatMap((item) =>
-      (item.events ?? []).map((event) => ({
-        ...event,
-        createdAt: item.created_at,
-      })),
-    ),
+    savedEvents,
   });
 }
 
