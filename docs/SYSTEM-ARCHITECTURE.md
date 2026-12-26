@@ -21,7 +21,9 @@ Start as a modular Next.js application. Avoid splitting into independently deplo
 6. Queue AI analysis separately from ingestion.
 7. Render raw event evidence even when the AI provider is unavailable.
 8. The unified `GET /api/events` endpoint combines official scheduled releases and publisher announcements, preserving source-specific timestamps and partial-source failure states.
-9. Add market snapshots only when a provider, instrument mapping, timestamp and delay characteristics are documented.
+9. A secret-protected `POST /api/ingest` endpoint fetches the same providers server-side and persists normalized events, provenance, append-only source revisions and source-health checks.
+10. A GitHub Actions schedule is prepared to call ingestion every 15 minutes after deployment secrets are configured.
+11. Add market snapshots only when a provider, instrument mapping, timestamp and delay characteristics are documented.
 
 ## Planned persistence entities
 
