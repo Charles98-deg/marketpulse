@@ -124,6 +124,9 @@ export async function fetchOfacRecentActions(): Promise<OfacRecentActionsResult>
   const html = await response.text();
   const checkedAt = new Date();
   const actions = parseOfacRecentActions(html, checkedAt);
+  if (actions.length === 0) {
+    throw new Error("No OFAC Recent Actions entries could be parsed.");
+  }
 
   return {
     source: {
