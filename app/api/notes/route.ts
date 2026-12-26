@@ -1,11 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isValidResearchEventId, validateResearchNote } from "@/lib/notes-validation";
 
 export const dynamic = "force-dynamic";
-
-function validEventId(value: string | null): value is string {
-  return Boolean(value && value.trim().length > 0 && value.length <= 512);
-}
 
 async function getAuthenticatedClient() {
   const supabase = await createClient();
@@ -16,7 +13,7 @@ async function getAuthenticatedClient() {
 
 export async function GET(request: NextRequest) {
   const eventId = new URL(request.url).searchParams.get("eventId");
-  if (!validEventId(eventId)) {
+  if (!isValidResearchEventId(eventId)) {
     return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
   }
 
@@ -51,21 +48,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
 
-  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
-    return NextResponse.json({ error: "A research note object is required." }, { status: 400 });
+  const noteInput = validateResearchNote(payload);
+  if (!noteInput) {
+    return NextResponse.json({ error: "A valid event identifier, title up to 160 characters and note body up to 8,000 characters are required." }, { status: 400 });
   }
 
-  const body = payload as Record<string, unknown>;
-  const eventId = typeof body.eventId === "string" ? body.eventId.trim() : "";
-  const title = typeof body.title === "string" ? body.title.trim() : "";
-  const noteBody = typeof body.body === "string" ? body.body.trim() : "";
-
-  if (!validEventId(eventId)) {
-    return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
-  }
-  if (title.length > 160 || noteBody.length < 1 || noteBody.length > 8000) {
-    return NextResponse.json({ error: "A title up to 160 characters and note body up to 8,000 characters are required." }, { status: 400 });
-  }
+  const { eventId, title, body: noteBody } = noteInput;
 
   try {
     const auth = await getAuthenticatedClient();
