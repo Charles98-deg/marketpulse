@@ -41,6 +41,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const contentLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > 40_000) {
+    return NextResponse.json({ error: "Research note request exceeds the 40 KB limit." }, { status: 413 });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
