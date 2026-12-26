@@ -69,15 +69,17 @@ describe("primary-source event assembly", () => {
       }],
     });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
-      source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", checkedAt, cacheSeconds: 900, status: "connected", sourceUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml" },
+      source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [{
         id: "fed-statement",
         title: "FOMC statement",
         summary: "The Federal Reserve published a policy statement.",
+        category: "Central banks",
         publisher: "Federal Reserve",
         publishedAt: "2026-12-09T19:00:00.000Z",
         receivedAt: checkedAt,
         sourceUrl: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+        verification: "confirmed",
         verificationReason: "Published in the official Fed feed.",
         affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
       }],
