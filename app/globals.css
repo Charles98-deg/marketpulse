@@ -336,3 +336,8 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .market-reference-attribution { padding:8px 14px 0; color:#74828d; font-size:9px; }
 .market-reference-attribution a { color:#a8bac7; text-decoration:none; }
 .market-reference-attribution a:hover { color:var(--green); }
+
+.live-source-name { color:#aab7c1; }
+.live-source-item small { color:#6f7e89; font-size:8px; white-space:nowrap; }
+.live-source-item strong { color:#72d5a4; }
+.live-source-item:has(.error-dot) strong { color:var(--red); }
