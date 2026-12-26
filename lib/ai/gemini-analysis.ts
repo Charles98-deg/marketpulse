@@ -1,7 +1,9 @@
 import { unstable_cache } from "next/cache";
 import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
+const PROMPT_VERSION = "marketpulse-event-analysis-v1";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1/interactions";
 
 export type InstrumentAnalysis = {
@@ -22,19 +24,26 @@ export type EventAnalysis = {
   uncertainties: string[];
   whatToWatch: string[];
   marketConfirmation: "not_available";
+  persistenceStatus: "saved" | "not_configured" | "not_saved";
   source: {
+    sourceId: string;
+    sourceRecordId: string;
     publisher: string;
     publishedAt: string | null;
+    receivedAt: string | null;
     url: string;
   };
 };
 
 type AnalysisInput = {
   id: string;
+  sourceId: string;
+  sourceRecordId: string;
   title: string;
   summary: string;
   publisher: string;
   publishedAt: string | null;
+  receivedAt: string | null;
   sourceUrl: string;
   affectedInstruments: string[];
   facts: string[];
@@ -257,10 +266,14 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
     ...analysis,
     marketConfirmation: "not_available",
     source: {
+      sourceId: input.sourceId,
+      sourceRecordId: input.sourceRecordId,
       publisher: input.publisher,
       publishedAt: input.publishedAt,
+      receivedAt: input.receivedAt,
       url: input.sourceUrl,
     },
+    persistenceStatus: "not_configured",
   };
 }
 
@@ -279,10 +292,13 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
 
   const input: AnalysisInput = {
     id: event.id,
+    sourceId: event.sourceId,
+    sourceRecordId: event.sourceRecordId,
     title: event.title,
     summary: event.summary,
     publisher: event.publisher,
     publishedAt: event.publishedAt,
+    receivedAt: event.receivedAt,
     sourceUrl: event.sourceUrl,
     affectedInstruments: event.affectedInstruments,
     facts: event.facts,
