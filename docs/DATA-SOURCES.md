@@ -86,3 +86,21 @@ MarketPulse also consumes the BLS-published iCalendar feed:
 - Article links are accepted only when they use HTTPS and the `federalreserve.gov` host or a subdomain.
 - An item is labelled official-source confirmed only because it appears in the Board's own RSS feed. This does not verify external claims or prove market impact.
 - The feed is a bounded publisher feed, not a comprehensive breaking-news service and not a low-latency institutional squawk.
+
+## BEA PCE adapter (implemented; API key pending)
+
+The BEA connector is implemented for the National Income and Product Accounts (NIPA) dataset, Table `T20304` — Table 2.3.4, *Price Indexes for Personal Consumption Expenditures by Major Type of Product*.
+
+| Line | Measure |
+|---|---|
+| 1 | Headline PCE price index |
+| 25 | PCE price index excluding food and energy (core PCE) |
+
+- Official reference: https://www.bea.gov/data/personal-consumption-expenditures-price-index
+- API documentation: https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf
+- Endpoint: `GET /api/bea-pce`
+- Required server-side key: `BEA_API_KEY`.
+- The adapter requests a bounded two-year monthly window and only the two configured line numbers.
+- Refresh target: one hour. BEA advises clients to respect release schedules, avoid retrieving unchanged data unnecessarily, and handle HTTP 429 throttling with the Retry-After interval.
+- The panel displays index levels, not monthly or annual inflation rates. It does not infer percentage changes or consensus surprises from the index without a separately verified calculation contract.
+- No PCE values are shown until the key is configured and the response passes validation.
