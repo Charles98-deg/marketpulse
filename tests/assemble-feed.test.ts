@@ -106,7 +106,7 @@ describe("primary-source event assembly", () => {
     });
     vi.mocked(fetchBeaPceNewsFeed).mockRejectedValue(new Error("BEA down"));
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
-      source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", checkedAt, cacheSeconds: 900, status: "connected", sourceUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml" },
+      source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [],
     });
 
