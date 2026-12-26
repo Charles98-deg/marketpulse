@@ -18,6 +18,7 @@ function snapshotForRevision(event: IntelligenceFeed["events"][number]) {
     publisher: event.publisher,
     published_at: event.publishedAt,
     event_at: event.eventAt,
+    event_time_precision: event.eventTimePrecision,
     state: event.state,
     verification_state: event.verification,
     verification_reason: event.verificationReason,
