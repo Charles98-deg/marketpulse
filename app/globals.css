@@ -272,3 +272,13 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .save-event-unavailable { color:#7f8d99; font-size:9px; }
 .save-event-message { color:#c5a979; font-size:9px; line-height:1.5; }
 .save-event-message a { color:var(--green); margin-left:6px; }
+
+.saved-events-panel { margin-top:14px; }
+.saved-event-list { padding:0 15px; }
+.saved-event-row { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:13px 0; border-bottom:1px solid #1d2730; }
+.saved-event-row:last-child { border-bottom:0; }
+.saved-event-title { color:#e2e9ee; font-size:11px; font-weight:650; margin-top:6px; line-height:1.5; }
+.saved-event-meta { color:#7f8d99; font-size:9px; margin-top:5px; }
+.remove-saved-event { display:grid; place-items:center; width:30px; height:30px; border:1px solid #4d3636; border-radius:5px; background:#201617; color:#d7a0a0; flex:none; }
+.remove-saved-event:disabled { opacity:.5; cursor:wait; }
+.saved-event-message { padding:0 14px 14px; }
