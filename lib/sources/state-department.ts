@@ -138,6 +138,7 @@ export async function fetchStateDepartmentFeed(): Promise<StateDepartmentFeed> {
 
   const xml = await response.text();
   const releases = parseStateDepartmentFeed(xml);
+  if (releases.length === 0) throw new Error("No State Department press releases could be parsed.");
   const checkedAt = new Date().toISOString();
 
   return {
