@@ -3,11 +3,12 @@
 import { useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
-  FileText, LayoutDashboard, Radio, ShieldCheck, SlidersHorizontal, Waves, Zap,
+  FileText, LayoutDashboard, ShieldCheck, SlidersHorizontal, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { BeaPcePanel } from "@/components/bea-pce-panel";
 import { LiveEventStream } from "@/components/live-event-stream";
+import { MarketReferencePanel } from "@/components/market-reference-panel";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
   { symbol: "US30", name: "Dow Jones" },
@@ -90,26 +91,14 @@ export default function Home() {
           <div className="lower-grid">
             <section className="panel">
               <div className="panel-header"><div className="panel-title">Other source connections</div><span className="panel-meta">1 pending</span></div>
-              {[
-                ["Bureau of Economic Analysis", "PCE & GDP · connector pending"],
-              ].map(([name, detail]) => (
-                <div className="watch-row" key={name}>
-                  <div><div className="watch-name">{name}</div><div className="watch-desc">{detail}</div></div>
-                  <span className="watch-state">Not connected</span>
-                </div>
-              ))}
-            </section>
-            <section className="panel">
-              <div className="panel-header"><div className="panel-title">Live desk</div><span className="panel-meta"><Radio size={12} /> Media</span></div>
-              <div className="media-placeholder">
-                <div>
-                  <div className="media-icon"><Radio size={15} /></div>
-                  <div className="media-title">No media source connected</div>
-                  Authorised live streams and publisher links will appear here.
-                </div>
+              <div className="watch-row">
+                <div><div className="watch-name">Bureau of Economic Analysis</div><div className="watch-desc">PCE & GDP · BEA_API_KEY required</div></div>
+                <span className="watch-state">Key pending</span>
               </div>
             </section>
           </div>
+
+          <MarketReferencePanel />
 
           <div className="disclaimer">
             MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream combines official BLS scheduled releases and Federal Reserve monetary-policy publications. Publisher confirmation does not establish market impact. AI interpretation, broad multi-publisher news and market prices are not connected yet.
