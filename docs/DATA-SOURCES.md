@@ -149,3 +149,11 @@ The terminal provides outbound links to publisher-owned players:
 - CNBC Live TV: https://www.cnbc.com/live-tv/
 
 MarketPulse does not rehost, extract or redistribute these streams. Access, authentication, advertisements and geographic availability remain under publisher control. These links are not represented as a dedicated institutional squawk service.
+
+## Federal Reserve FOMC meeting calendar
+
+- Official calendar: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+- Connector: `lib/sources/fomc-calendar.ts`
+- Future two-day meeting ranges are parsed into scheduled event records.
+- The first meeting day is stored as a date-only value. No meeting start time or statement publication time is inferred.
+- The Federal Reserve states that future meeting dates are tentative until confirmed at the preceding meeting; those entries are therefore labelled `developing`, not confirmed.
