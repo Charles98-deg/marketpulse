@@ -61,3 +61,16 @@ MarketPulse currently has a server-side adapter for three monthly BLS series:
 - BLS observations may be revised. The current adapter exposes the latest returned series values; revision history and original release documents remain future work.
 
 The connector reports an unavailable state when the request fails or the response is malformed. It does not substitute illustrative values.
+
+### BLS scheduled-release calendar
+
+MarketPulse also consumes the BLS-published iCalendar feed:
+
+- Feed: https://www.bls.gov/schedule/news_release/bls.ics
+- Human-readable schedule: https://www.bls.gov/schedule/
+- Endpoint: `GET /api/economic-calendar`
+- Refresh/cache target: six hours.
+- The feed's `TZID=US-Eastern` values are converted to UTC on the server; the browser renders the resulting timestamp in the viewer's local timezone.
+- The calendar contains scheduled publication events, not surprise headlines or actual release values.
+- Event titles and scheduled times are attributed to BLS. The general BLS schedule is linked because the calendar record does not provide an individual release URL.
+- A calendar outage is shown as unavailable; no example dates are substituted.
