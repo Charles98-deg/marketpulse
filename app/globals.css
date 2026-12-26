@@ -400,3 +400,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .treasury-yield-source a { display:inline-flex; align-items:center; gap:5px; color:#a8bac7; text-decoration:none; }
 .treasury-yield-source span { color:#6d7b86; font-size:8px; }
 @media (max-width:760px) { .treasury-yield-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.warning-dot { width:6px; height:6px; flex:0 0 6px; border-radius:50%; background:#d5a85d; box-shadow:0 0 0 3px rgba(213,168,93,.09); }
