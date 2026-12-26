@@ -9,6 +9,7 @@ import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { BeaPcePanel } from "@/components/bea-pce-panel";
 import { LiveEventStream } from "@/components/live-event-stream";
 import { MarketReferencePanel } from "@/components/market-reference-panel";
+import { LiveMediaPanel } from "@/components/live-media-panel";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
   { symbol: "US30", name: "Dow Jones" },
@@ -99,6 +100,8 @@ export default function Home() {
           </div>
 
           <MarketReferencePanel />
+
+          <LiveMediaPanel />
 
           <div className="disclaimer">
             MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream combines official BLS scheduled releases and Federal Reserve monetary-policy publications. Publisher confirmation does not establish market impact. AI interpretation, broad multi-publisher news and market prices are not connected yet.
