@@ -45,7 +45,7 @@ type BlsObservation = {
 
 type BlsSeriesResponse = {
   seriesID: string;
-  data?: BlsObservation[];
+  data?: unknown[];
 };
 
 type BlsApiResponse = {
@@ -90,20 +90,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function normalizeObservation(item: BlsObservation): EconomicObservation | null {
+function normalizeObservation(item: unknown): EconomicObservation | null {
+  if (!isRecord(item)) return null;
+  if (
+    typeof item.year !== "string" ||
+    typeof item.period !== "string" ||
+    typeof item.periodName !== "string" ||
+    typeof item.value !== "string"
+  ) return null;
+
   const year = Number(item.year);
   const periodMatch = /^M([0-9]{2})$/.exec(item.period);
-  if (!Number.isInteger(year) || !periodMatch) return null;
+  const month = periodMatch ? Number(periodMatch[1]) : 0;
+  if (!Number.isInteger(year) || month < 1 || month > 12) return null;
 
   const numericValue = Number(item.value);
+  const footnotes = Array.isArray(item.footnotes)
+    ? item.footnotes
+        .filter(isRecord)
+        .map((note) => typeof note.text === "string" ? note.text.trim() : "")
+        .filter(Boolean)
+    : [];
+
   return {
     year,
     period: item.period,
     periodName: item.periodName,
     value: item.value.trim() !== "" && Number.isFinite(numericValue) ? numericValue : null,
-    footnotes: (item.footnotes ?? [])
-      .map((note) => note.text?.trim())
-      .filter((note): note is string => Boolean(note)),
+    footnotes,
   };
 }
 
