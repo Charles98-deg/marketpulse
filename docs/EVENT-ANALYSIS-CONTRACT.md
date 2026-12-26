@@ -29,3 +29,20 @@ Produce a transparent research brief from attributable evidence. The model is an
 ## Failure behaviour
 
 If AI is unavailable, show the event and raw evidence without analysis. If source evidence is incomplete, downgrade verification and explain what is missing. Version every analysis and retain the evidence references used to produce it.
+
+## Current AI implementation boundary
+
+The first AI analysis path is implemented for published Federal Reserve monetary-policy announcements only. Scheduled BLS calendar entries are deliberately ineligible until the publisher releases actual data.
+
+- Endpoint: `POST /api/analysis` with a server-resolved `eventId`; clients cannot submit arbitrary source facts.
+- Provider: Gemini Interactions API, model `gemini-3.8-flash`.
+- Output: constrained JSON with a summary, why the event may matter, conditional instrument transmission channels, confirmation evidence, contrary evidence, uncertainties and items to watch.
+- The model is instructed not to create trade directions, price targets, consensus values or market reactions.
+- Each instrument channel is limited to the event's affected-instrument list.
+- Market confirmation is set by the application to `not_available` until timestamped market data is connected.
+- Requests use `store: false`; only public publisher material is sent. No account or personal user data is sent to Gemini.
+- Successful analyses are cached server-side for six hours to constrain repeat API calls.
+- `GEMINI_API_KEY` is server-only. If it is missing, the event and raw source evidence remain available and the analysis action returns an explicit configuration error.
+- AI results are currently served from the server cache; persistent analysis history in the `ai_analyses` table is a later integration step.
+
+This implementation is an interpretation aid, not a source-verification engine or a calibrated prediction model.
