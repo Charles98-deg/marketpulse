@@ -434,7 +434,22 @@ export function LiveEventStream() {
                     <div className="detail-label">INTERPRETATION</div>
                     <p className="detail-paragraph">{selectedEvent.interpretation}</p>
                   </div>
-                  {selectedEvent.analysisEligible === false ? (
+                  {selectedEvent.analysisEligible === false && selectedEvent.sourceId === "ofac-recent-actions" && analysisState?.status !== "ready" ? (
+                    <div className="analysis-not-available">
+                      <p>{selectedEvent.analysisUnavailableReason ?? "The official notice context has not been retrieved."}</p>
+                      <button
+                        className="analysis-button"
+                        onClick={() => void generateAnalysis(selectedEvent)}
+                        disabled={analysisState?.status === "loading"}
+                      >
+                        <Sparkles size={13} />
+                        {analysisState?.status === "loading" ? "Retrieving notice context…" : "Retrieve OFAC notice context & analyse"}
+                      </button>
+                      {analysisState?.eventId === selectedEvent.id && analysisState.status === "error" && (
+                        <p role="alert">{analysisState.message}</p>
+                      )}
+                    </div>
+                  ) : selectedEvent.analysisEligible === false && analysisState?.status !== "ready" ? (
                     <div className="analysis-not-available">
                       {selectedEvent.analysisUnavailableReason ?? "There is not enough source material for a reliable AI interpretation."}
                     </div>
