@@ -432,3 +432,18 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .delete-account-message { color:#f0a6a6 !important; }
 
 .account-deleted-banner { margin:0 0 16px; padding:11px 13px; border:1px solid #2d5a45; border-radius:6px; background:#11231a; color:#9be0ba; font-size:11px; }
+
+.beta-feedback { margin-top:14px; border:1px solid #283640; border-radius:7px; background:#0d1318; padding:0 13px 13px; }
+.beta-feedback summary { display:flex; align-items:center; gap:7px; padding:12px 0; color:#b8c9d3; cursor:pointer; font-size:10px; font-weight:650; list-style:none; }
+.beta-feedback summary::-webkit-details-marker { display:none; }
+.beta-feedback > p { color:#7f8d98; font-size:9px; line-height:1.5; margin:0 0 10px; }
+.beta-feedback form { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.beta-feedback form label { display:block; color:#8d9ba6; font-size:9px; }
+.beta-feedback form label:nth-child(3) { grid-column:1 / -1; }
+.beta-feedback select, .beta-feedback textarea { display:block; width:100%; margin-top:5px; border:1px solid #2a3741; border-radius:5px; background:#090e12; color:#d9e2e8; padding:8px; font:inherit; font-size:10px; }
+.beta-feedback textarea { resize:vertical; line-height:1.6; }
+.beta-feedback form button { display:inline-flex; align-items:center; justify-content:center; gap:6px; grid-column:1 / -1; justify-self:start; padding:8px 11px; border:1px solid #355b49; border-radius:5px; background:#17271f; color:#b9e2cb; font-size:9px; }
+.beta-feedback form button:disabled { opacity:.5; cursor:not-allowed; }
+.beta-feedback-message { margin:10px 0 0; color:#9bd5b6; font-size:9px; }
+.beta-feedback-message a { color:var(--green); }
+@media (max-width:600px) { .beta-feedback form { grid-template-columns:1fr; } .beta-feedback form label:nth-child(3) { grid-column:auto; } }
