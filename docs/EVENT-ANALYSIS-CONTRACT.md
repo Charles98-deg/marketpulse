@@ -43,6 +43,6 @@ The first AI analysis path is implemented for published Federal Reserve monetary
 - Requests use `store: false`; only public publisher material is sent. No account or personal user data is sent to Gemini.
 - Successful analyses are cached server-side for six hours to constrain repeat API calls.
 - `GEMINI_API_KEY` is server-only. If it is missing, the event and raw source evidence remain available and the analysis action returns an explicit configuration error.
-- AI results are currently served from the server cache; persistent analysis history in the `ai_analyses` table is a later integration step.
+- Successful analyses are upserted idempotently into `ai_analyses` when Supabase service-role configuration and the source event row are available. The public history endpoint reads only `visibility=public` rows with no user owner. If persistence is unavailable, the analysis remains usable and the UI states that it was not saved.
 
 This implementation is an interpretation aid, not a source-verification engine or a calibrated prediction model.
