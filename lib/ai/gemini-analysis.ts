@@ -1,6 +1,5 @@
 import { unstable_cache } from "next/cache";
 import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
-import type { IntelligenceEvent } from "@/lib/intelligence-events";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1/interactions";
