@@ -4,6 +4,7 @@ import { fetchBlsNewsFeeds } from "../lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "../lib/sources/bea-news";
 import { fetchFomcCalendar } from "../lib/sources/fomc-calendar";
 import { fetchStateDepartmentFeed } from "../lib/sources/state-department";
+import { fetchOfacRecentActions } from "../lib/sources/ofac-recent-actions";
 import { fetchFederalReserveFeed } from "../lib/sources/federal-reserve";
 import { assemblePrimarySourceFeed } from "../lib/intelligence/assemble-feed";
 
@@ -12,6 +13,7 @@ vi.mock("../lib/sources/bls-news", () => ({ fetchBlsNewsFeeds: vi.fn() }));
 vi.mock("../lib/sources/bea-news", () => ({ fetchBeaPceNewsFeed: vi.fn() }));
 vi.mock("../lib/sources/fomc-calendar", () => ({ fetchFomcCalendar: vi.fn() }));
 vi.mock("../lib/sources/state-department", () => ({ fetchStateDepartmentFeed: vi.fn() }));
+vi.mock("../lib/sources/ofac-recent-actions", () => ({ fetchOfacRecentActions: vi.fn() }));
 vi.mock("../lib/sources/federal-reserve", () => ({ fetchFederalReserveFeed: vi.fn() }));
 
 const checkedAt = "2026-12-26T14:00:00.000Z";
@@ -124,6 +126,27 @@ describe("primary-source event assembly", () => {
         affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
       }],
     });
+    vi.mocked(fetchOfacRecentActions).mockResolvedValue({
+      source: {
+        id: "ofac-recent-actions",
+        publisher: "U.S. Treasury OFAC",
+        status: "available",
+        checkedAt,
+      },
+      actions: [{
+        id: "ofac-20261218",
+        sourceId: "ofac-recent-actions",
+        sourceRecordId: "20261218",
+        title: "Iran-related sanctions designations",
+        summary: "OFAC lists this action under Sanctions List Updates. Full notice text has not been retrieved.",
+        publisher: "U.S. Treasury OFAC",
+        categoryLabel: "Sanctions List Updates",
+        eventDate: "2026-12-18",
+        receivedAt: checkedAt,
+        sourceUrl: "https://ofac.treasury.gov/recent-actions/20261218/",
+        affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
+      }],
+    });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [{
@@ -145,12 +168,13 @@ describe("primary-source event assembly", () => {
 
     expect(result.unavailable).toBe(false);
     expect(result.feed.partial).toBe(false);
-    expect(result.feed.events).toHaveLength(6);
+    expect(result.feed.events).toHaveLength(7);
     expect(result.feed.events.map((event) => event.sourceType)).toContain("official_schedule");
     expect(result.feed.events.some((event) => event.sourceId === "bea-personal-income-rss")).toBe(true);
     expect(result.feed.events.some((event) => event.eventTimePrecision === "date_only")).toBe(true);
     expect(result.feed.events.some((event) => event.category === "Geopolitics")).toBe(true);
-    expect(result.feed.sources).toHaveLength(7);
+    expect(result.feed.events.some((event) => event.analysisEligible === false)).toBe(true);
+    expect(result.feed.sources).toHaveLength(8);
   });
 
   it("keeps available source events when one provider fails", async () => {
@@ -180,6 +204,15 @@ describe("primary-source event assembly", () => {
         checkedAt,
       },
       releases: [],
+    });
+    vi.mocked(fetchOfacRecentActions).mockResolvedValue({
+      source: {
+        id: "ofac-recent-actions",
+        publisher: "U.S. Treasury OFAC",
+        status: "available",
+        checkedAt,
+      },
+      actions: [],
     });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
