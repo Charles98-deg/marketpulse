@@ -241,6 +241,43 @@ export function LiveEventStream() {
   const selectedEvent =
     filteredEvents.find((event) => event.id === selectedId) ?? filteredEvents[0] ?? null;
 
+  useEffect(() => {
+    if (
+      !selectedEvent ||
+      selectedEvent.state !== "published" ||
+      (selectedEvent.analysisEligible === false && selectedEvent.sourceId !== "ofac-recent-actions")
+    ) {
+      setAnalysisState(null);
+      return;
+    }
+
+    const controller = new AbortController();
+    setAnalysisState(null);
+
+    async function loadSavedAnalysis() {
+      try {
+        const response = await fetch(
+          "/api/analysis?eventId=" + encodeURIComponent(selectedEvent.id),
+          { signal: controller.signal, cache: "no-store" },
+        );
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!controller.signal.aborted) {
+          setAnalysisState({
+            eventId: selectedEvent.id,
+            status: "ready",
+            analysis: payload as Analysis,
+          });
+        }
+      } catch {
+        // Saved analysis is optional until Supabase is configured.
+      }
+    }
+
+    void loadSavedAnalysis();
+    return () => controller.abort();
+  }, [selectedEvent]);
+
   return (
     <section id="event-intelligence" className="panel live-event-panel" aria-labelledby="live-event-title">
       <div className="panel-header">
