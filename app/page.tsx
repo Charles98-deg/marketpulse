@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import {
-  Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
-  FileText, LayoutDashboard, ShieldCheck, SlidersHorizontal, Waves, Zap,
+  Activity, Bell, CalendarDays, Clock3, ExternalLink,
+  FileText, LayoutDashboard, ShieldCheck, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { BeaPcePanel } from "@/components/bea-pce-panel";
@@ -21,11 +21,11 @@ export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
 
   const navItems = [
-    { label: "Overview", icon: LayoutDashboard },
-    { label: "Event intelligence", icon: Zap },
-    { label: "Economic calendar", icon: CalendarDays },
-    { label: "Source monitor", icon: ShieldCheck },
-    { label: "Market context", icon: Activity },
+    { label: "Overview", href: "#overview", icon: LayoutDashboard },
+    { label: "Event intelligence", href: "#event-intelligence", icon: Zap },
+    { label: "Economic calendar", href: "#economic-calendar", icon: CalendarDays },
+    { label: "Source monitor", href: "#source-monitor", icon: ShieldCheck },
+    { label: "Market context", href: "#market-context", icon: Activity },
   ];
 
   return (
@@ -47,29 +47,28 @@ export default function Home() {
       <div className="layout">
         <aside className="sidebar">
           <div className="side-label">WORKSPACE</div>
-          {navItems.map(({ label, icon: Icon }) => (
-            <button key={label} className={`nav-item ${activeNav === label ? "active" : ""}`} onClick={() => setActiveNav(label)}>
+          {navItems.map(({ label, href, icon: Icon }) => (
+            <a key={label} href={href} className={activeNav === label ? "nav-item active" : "nav-item"} onClick={() => setActiveNav(label)} aria-current={activeNav === label ? "page" : undefined}>
               <Icon size={15} /> <span>{label}</span>
-            </button>
+            </a>
           ))}
           <div className="side-label">TOOLS</div>
-          <button className={`nav-item ${activeNav === "Research notes" ? "active" : ""}`} onClick={() => setActiveNav("Research notes")}><BookOpen size={15} /> Research notes</button>
-          <button className={`nav-item ${activeNav === "Saved events" ? "active" : ""}`} onClick={() => setActiveNav("Saved events")}><FileText size={15} /> Saved events</button>
-          <button className={`nav-item ${activeNav === "Preferences" ? "active" : ""}`} onClick={() => setActiveNav("Preferences")}><SlidersHorizontal size={15} /> Preferences</button>
+          <a className="nav-item" href="/account#saved-events"><FileText size={15} /> Saved events</a>
+          <a className="nav-item" href="/account">Account & watchlist</a>
           <div className="sidebar-note">
             <div className="sidebar-note-title">Early access</div>
-            BLS economic data and official Federal Reserve policy updates are connected separately. Broader news and market-price providers are not connected.
+            Official BLS, BEA and Federal Reserve sources are monitored. Market charts are display-only references; programmatic quotes are not connected.
           </div>
         </aside>
 
         <main className="main">
-          <div className="page-heading">
+          <div className="page-heading" id="overview">
             <div>
               <div className="eyebrow">MARKET INTELLIGENCE / {activeNav.toUpperCase()}</div>
               <h1>Event intelligence terminal</h1>
               <p className="subheading">The context behind the move. Evidence first, interpretation second.</p>
             </div>
-            <div className="updated"><Clock3 size={12} /> Economic data: BLS connector</div>
+            <div className="updated"><Clock3 size={12} /> Primary sources · 15-minute refresh target</div>
           </div>
 
           <section className="instrument-grid" aria-label="Instrument watchlist">
@@ -82,9 +81,10 @@ export default function Home() {
             ))}
           </section>
 
-          <EconomicDataPanel />
-
-          <BeaPcePanel />
+          <div id="economic-data">
+            <EconomicDataPanel />
+            <BeaPcePanel />
+          </div>
 
           <LiveEventStream />
 
@@ -99,9 +99,13 @@ export default function Home() {
             </section>
           </div>
 
-          <MarketReferencePanel />
+          <div id="market-context">
+            <MarketReferencePanel />
+          </div>
 
-          <LiveMediaPanel />
+          <div id="live-media">
+            <LiveMediaPanel />
+          </div>
 
           <div className="disclaimer">
             MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream combines official BLS scheduled releases and Federal Reserve monetary-policy publications. Publisher confirmation does not establish market impact. AI interpretation, broad multi-publisher news and market prices are not connected yet.
