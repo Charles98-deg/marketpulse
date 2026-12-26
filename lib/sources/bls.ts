@@ -139,8 +139,6 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(requestBody),
     signal: AbortSignal.timeout(12_000),
-    cache: "force-cache",
-    next: { revalidate: BLS_SOURCE.cacheSeconds },
   });
 
   if (!response.ok) {
