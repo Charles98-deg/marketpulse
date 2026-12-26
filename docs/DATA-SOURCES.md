@@ -104,3 +104,20 @@ The BEA connector is implemented for the National Income and Product Accounts (N
 - Refresh target: one hour. BEA advises clients to respect release schedules, avoid retrieving unchanged data unnecessarily, and handle HTTP 429 throttling with the Retry-After interval.
 - The panel displays index levels, not monthly or annual inflation rates. It does not infer percentage changes or consensus surprises from the index without a separately verified calculation contract.
 - No PCE values are shown until the key is configured and the response passes validation.
+
+## Market reference widgets (display-only)
+
+MarketPulse embeds official TradingView Symbol Overview widgets for these OANDA reference instruments:
+
+| MarketPulse symbol | TradingView symbol | Reference instrument |
+|---|---|---|
+| NAS100 | `OANDA:NAS100USD` | US Nas 100 |
+| US30 | `OANDA:US30USD` | US Wall St 30 |
+| US500 | `OANDA:SPX500USD` | S&P 500 |
+| XAUUSD | `OANDA:XAUUSD` | Gold Spot / USD |
+
+- Widget documentation: https://www.tradingview.com/widget-docs/widgets/charts/symbol-overview/
+- Market availability and data-level disclosure: https://www.tradingview.com/widget-docs/markets/
+- The widgets are third-party display embeds. MarketPulse does not extract, cache, transform, redistribute or send widget data to AI analysis.
+- OANDA reference prices may differ from a user's broker CFD contract, spread, session and execution price.
+- TradingView and the selected provider determine session state, quote availability and any delay. The interface does not promise institutional low-latency data.
