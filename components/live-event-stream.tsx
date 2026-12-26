@@ -378,6 +378,7 @@ export function LiveEventStream() {
                     </div>
                     <VerificationLabel event={selectedEvent} />
                   </div>
+                  <p className="detail-muted verification-reason">{selectedEvent.verificationReason}</p>
                   <div className="event-save-row">
                     {saveEnabled ? (
                       <button
