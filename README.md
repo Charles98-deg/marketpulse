@@ -68,6 +68,7 @@ Open http://localhost:3000.
 - [User workspace and private notes](docs/USER-WORKSPACE.md)
 - [Deployment and live smoke tests](docs/DEPLOYMENT.md)
 - [Market data licensing decision](docs/MARKET-DATA-LICENSING.md)
+- [Privacy and terms drafts](app/privacy/page.tsx) and [terms](app/terms/page.tsx) — operator placeholders and legal review are required before launch.
 
 ## Safety and limitations
 
