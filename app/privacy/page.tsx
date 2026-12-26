@@ -26,7 +26,7 @@ export default function PrivacyPage() {
       <p>Your research notes are stored as private account data. Row Level Security restricts note access to the account that created them. Research notes are not included in Gemini analysis requests and are not shown to other users.</p>
 
       <h2>3. AI analysis requests</h2>
-      <p>When you request an AI interpretation, MarketPulse sends the selected public event's title, publisher, source timestamps, source URL, summary, extracted facts, verification state and uncertainty notes to Google's Gemini API. For OFAC notices, the server extracts introductory context and section headings while excluding individual sanctions-list personal identifiers from the AI prompt. Your private research notes are not sent.</p>
+      <p>When you request an AI interpretation, MarketPulse sends the selected public event&apos;s title, publisher, source timestamps, source URL, summary, extracted facts, verification state and uncertainty notes to Google&apos;s Gemini API. For OFAC notices, the server extracts introductory context and section headings while excluding individual sanctions-list personal identifiers from the AI prompt. Your private research notes are not sent.</p>
       <p>AI output may be inaccurate or incomplete. It is an informational interpretation, not financial advice or a trading instruction.</p>
 
       <h2>4. Service providers</h2>
