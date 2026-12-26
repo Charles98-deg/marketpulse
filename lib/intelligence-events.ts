@@ -11,9 +11,10 @@ export type IntelligenceEvent = {
   publisher: string;
   publishedAt: string | null;
   eventAt: string | null;
+  eventTimePrecision: "instant" | "date_only" | null;
   receivedAt: string;
   state: "scheduled" | "published";
-  verification: "confirmed";
+  verification: "confirmed" | "developing" | "unverified";
   verificationReason: string;
   affectedInstruments: string[];
   facts: string[];
