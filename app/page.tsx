@@ -92,7 +92,7 @@ export default function Home() {
             <section className="panel">
               <div className="panel-header"><div className="panel-title">Other source connections</div><span className="panel-meta">1 pending</span></div>
               <div className="watch-row">
-                <div><div className="watch-name">Bureau of Economic Analysis</div><div className="watch-desc">PCE & GDP · BEA_API_KEY required</div></div>
+                <div><div className="watch-name">Bureau of Economic Analysis</div><div className="watch-desc">Headline/core PCE price index · BEA_API_KEY required</div></div>
                 <span className="watch-state">Key pending</span>
               </div>
             </section>
