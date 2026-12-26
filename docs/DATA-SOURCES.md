@@ -121,3 +121,13 @@ MarketPulse embeds official TradingView Symbol Overview widgets for these OANDA 
 - The widgets are third-party display embeds. MarketPulse does not extract, cache, transform, redistribute or send widget data to AI analysis.
 - OANDA reference prices may differ from a user's broker CFD contract, spread, session and execution price.
 - TradingView and the selected provider determine session state, quote availability and any delay. The interface does not promise institutional low-latency data.
+
+## BLS published-release Atom feeds
+
+In addition to the forward release calendar and the BLS time-series API, the unified event stream now ingests the publisher's Atom feeds for:
+
+- CPI: https://www.bls.gov/feed/cpi.rss
+- Employment Situation (payrolls and unemployment): https://www.bls.gov/feed/empsit.rss
+- Official feed directory: https://www.bls.gov/feed/
+
+These feeds include the original release title, publisher publication timestamp, official release URL and a publisher-written summary containing the released figures. The adapter validates BLS-hosted HTTPS article links and converts publication times to UTC. A BLS feed item is marked official-source confirmed because it appears in the publisher's own feed; this does not establish market impact or independent corroboration.
