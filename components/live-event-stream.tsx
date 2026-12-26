@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
-  AlertTriangle, ExternalLink, RefreshCw, Search, X,
+  AlertTriangle, Bookmark, BookmarkCheck, ExternalLink, RefreshCw, Search, X,
 } from "lucide-react";
 import type {
   EventSourceStatus,
@@ -58,6 +59,10 @@ export function LiveEventStream() {
   const [query, setQuery] = useState("");
   const [instrument, setInstrument] = useState("All instruments");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [savedEventIds, setSavedEventIds] = useState<string[]>([]);
+  const [savingEvent, setSavingEvent] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const [saveEnabled, setSaveEnabled] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,6 +96,55 @@ export function LiveEventStream() {
       controller.abort();
     };
   }, [retry]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadSavedEvents() {
+      try {
+        const response = await fetch("/api/saved-events", {
+          signal: controller.signal,
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        if (response.status === 401) {
+          setSaveEnabled(true);
+          return;
+        }
+        if (!response.ok) return;
+        const data = await response.json();
+        setSaveEnabled(Boolean(data.enabled));
+        setSavedEventIds(Array.isArray(data.eventIds) ? data.eventIds : []);
+      } catch {
+        // The public event stream remains usable when account services are unavailable.
+      }
+    }
+    void loadSavedEvents();
+    return () => controller.abort();
+  }, []);
+
+  async function toggleSavedEvent(event: IntelligenceEvent) {
+    if (savingEvent) return;
+    const isSaved = savedEventIds.includes(event.id);
+    setSavingEvent(true);
+    setSaveMessage("");
+
+    try {
+      const response = await fetch("/api/saved-events", {
+        method: isSaved ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: event.id }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error ?? "The event could not be saved.");
+      setSavedEventIds((current) =>
+        isSaved ? current.filter((id) => id !== event.id) : [...current, event.id],
+      );
+    } catch (error) {
+      setSaveMessage(error instanceof Error ? error.message : "The event could not be saved.");
+    } finally {
+      setSavingEvent(false);
+    }
+  }
 
   const events = state.status === "ready" ? state.feed.events : EMPTY_EVENTS;
   const filteredEvents = useMemo(() => {
@@ -238,6 +292,32 @@ export function LiveEventStream() {
                       <h2>{selectedEvent.title}</h2>
                     </div>
                     <VerificationLabel event={selectedEvent} />
+                  </div>
+                  <div className="event-save-row">
+                    {saveEnabled ? (
+                      <button
+                        className={"save-event-button " + (savedEventIds.includes(selectedEvent.id) ? "saved" : "")}
+                        onClick={() => void toggleSavedEvent(selectedEvent)}
+                        disabled={savingEvent}
+                      >
+                        {savedEventIds.includes(selectedEvent.id)
+                          ? <BookmarkCheck size={13} />
+                          : <Bookmark size={13} />}
+                        {savingEvent
+                          ? "Saving…"
+                          : savedEventIds.includes(selectedEvent.id)
+                            ? "Saved to workspace"
+                            : "Save event"}
+                      </button>
+                    ) : (
+                      <span className="save-event-unavailable">Personal saving will be available when account storage is connected.</span>
+                    )}
+                    {saveMessage && (
+                      <div className="save-event-message" role="status">
+                        {saveMessage}
+                        {saveMessage.toLowerCase().includes("sign in") && <Link href="/sign-in">Sign in</Link>}
+                      </div>
+                    )}
                   </div>
                   <div className="detail-section">
                     <div className="detail-label">SOURCE & PROVENANCE</div>
