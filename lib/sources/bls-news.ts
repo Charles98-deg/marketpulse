@@ -74,7 +74,6 @@ function safeBlsUrl(value: string): string | null {
 export function parseBlsAtomFeed(
   xml: string,
   feed: (typeof BLS_NEWS_FEEDS)[number],
-  receivedAt = new Date(),
 ): BlsNewsAnnouncement[] {
   if (xml.length > 2_000_000 || !/<feed(?:\s|>)/i.test(xml)) {
     throw new Error("BLS response is not a valid Atom feed.");
@@ -137,7 +136,7 @@ async function fetchOneFeed(
 
   const xml = await response.text();
   const checkedAt = new Date().toISOString();
-  const announcements = parseBlsAtomFeed(xml, feed, new Date(checkedAt));
+  const announcements = parseBlsAtomFeed(xml, feed);
 
   return {
     source: {
