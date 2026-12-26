@@ -7,7 +7,7 @@ type Instrument = (typeof allowedSymbols)[number];
 function privateJson(body: unknown, init?: ResponseInit) {
   const headers = new Headers(init?.headers);
   headers.set("Cache-Control", "private, no-store");
-  return privateJson(body, { ...init, headers });
+  return NextResponse.json(body, { ...init, headers });
 }
 
 async function getAuthenticatedClient() {
