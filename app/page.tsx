@@ -36,7 +36,7 @@ export default function Home() {
         <div className="top-actions">
           <span className="demo-pill">PRIMARY SOURCES</span>
           <span><span className="status-dot" />Broad news feed disconnected</span>
-          <a className="account-link" href="/sign-in">Sign in</a>
+          <a className="account-link" href="/account">Account</a>
           <Bell size={16} aria-label="Notifications unavailable" />
         </div>
       </header>
