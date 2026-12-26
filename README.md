@@ -15,10 +15,10 @@ MarketPulse is a browser-based market intelligence terminal focused initially on
 
 ## Initial scope
 
-The first milestone is a functional terminal shell with:
-- A unified event timeline.
+The first milestone is a functional event-intelligence workspace with:
+- A searchable, filterable event stream with selectable event records.
 - Source and freshness indicators.
-- An event detail and analysis workspace.
+- An event detail panel separating recorded facts, interpretation and uncertainty.
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
@@ -46,7 +46,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 1 — Foundation and terminal shell.** This repository currently establishes the application structure and interface. Live news ingestion, market quotes, AI analysis, authentication and persistence are not yet connected. The interface must not be mistaken for a live data service.
+**Phase 2 — Event-intelligence workspace.** The browser interface now supports local search, category and instrument filters, selectable event records, provenance fields, facts, interpretation and uncertainty. Its bundled records are fictional walkthrough fixtures, not current events. Live news ingestion, market quotes, AI analysis, authentication and persistence are not yet connected. The interface must not be mistaken for a live data service.
 
 ## Documentation
 
