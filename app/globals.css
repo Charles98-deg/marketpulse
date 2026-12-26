@@ -362,7 +362,7 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .event-state-filter { padding:6px 10px; border:1px solid #2a3540; border-radius:5px; background:#0c1116; color:#8d9aa5; font-size:10px; }
 .event-state-filter.active { color:#dce9e2; border-color:#365b49; background:#17251f; }
 
-#overview, #event-intelligence, #economic-calendar, #source-monitor, #market-context, #saved-events { scroll-margin-top: 76px; }
+#overview, #event-intelligence, #economic-calendar, #source-monitor, #market-context, #saved-events, #beta-feedback { scroll-margin-top: 76px; }
 
 .verification-reason { margin:9px 0 0; font-size:9px; line-height:1.55; }
 
