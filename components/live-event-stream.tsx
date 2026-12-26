@@ -30,6 +30,7 @@ type Analysis = {
   uncertainties: string[];
   whatToWatch: string[];
   marketConfirmation: "not_available";
+  persistenceStatus: "saved" | "not_configured" | "not_saved";
 };
 
 type AnalysisState =
@@ -465,6 +466,13 @@ export function LiveEventStream() {
                       </div>
                       <div className="analysis-footnote">
                         AI-generated interpretation of the linked official source. Not a verified fact, forecast or trading instruction.
+                      </div>
+                      <div className="analysis-persistence">
+                        {analysisState.analysis.persistenceStatus === "saved"
+                          ? "Saved to shared analysis history."
+                          : analysisState.analysis.persistenceStatus === "not_configured"
+                            ? "Analysis history is not persisted until Supabase is configured."
+                            : "Analysis generated, but could not be saved to history."}
                       </div>
                     </section>
                   )}
