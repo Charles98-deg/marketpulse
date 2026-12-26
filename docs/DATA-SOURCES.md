@@ -131,3 +131,11 @@ In addition to the forward release calendar and the BLS time-series API, the uni
 - Official feed directory: https://www.bls.gov/feed/
 
 These feeds include the original release title, publisher publication timestamp, official release URL and a publisher-written summary containing the released figures. The adapter validates BLS-hosted HTTPS article links and converts publication times to UTC. A BLS feed item is marked official-source confirmed because it appears in the publisher's own feed; this does not establish market impact or independent corroboration.
+
+## BEA Personal Income and Outlays news RSS
+
+- Official feed: https://apps.bea.gov/rss/rss.xml
+- Connector: `lib/sources/bea-news.ts`
+- The adapter filters the `Personal Income and Outlays` item and retains its title, publisher timestamp, official BEA article URL, summary, current/previous personal-income percent changes, PCE spending percent change and dollar change, and next-release date.
+- Endpoint integration: unified `GET /api/events` and protected `POST /api/ingest`.
+- The RSS item does **not** provide headline or core PCE price-index inflation rates. MarketPulse labels that missing information explicitly. The separate BEA NIPA PCE index adapter requires `BEA_API_KEY`.
