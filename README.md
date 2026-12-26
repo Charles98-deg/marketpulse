@@ -29,13 +29,13 @@ The primary-source layer now includes three BLS monthly economic series, the off
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Lucide icons
-- Supabase/PostgreSQL (planned; not yet connected)
+- Supabase/PostgreSQL schema, RLS policies and SSR auth scaffolding (project connection pending)
 - Server-side AI provider integration (planned; keys must never be exposed to the browser)
 - Vercel deployment (planned)
 
 ## Local development
 
-Requirements: Node.js 20.9+ and npm.
+Requirements: Node.js 22+ and npm.
 
 ```bash
 npm install
@@ -46,7 +46,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 3 — First primary-source adapter.** The terminal now includes server-side BLS data and release-calendar adapters plus an official Federal Reserve monetary-policy RSS adapter. The event stream combines both primary sources, with provenance, local-time display, filtering, partial-source failure handling and no demo-data substitution. Broad headline ingestion, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
+**Phase 4 — Primary-source event stream and account foundation.** The terminal combines official BLS scheduled releases and Federal Reserve monetary-policy announcements. It also retrieves BLS monthly CPI, unemployment and employment observations. Supabase SSR clients, an email/password auth flow, an initial PostgreSQL migration and row-level security policies are prepared. The Supabase project is not yet connected, so database execution and sign-in are not yet operational. Broad headline ingestion, market quotes and AI analysis remain under development. BLS observations are not intraday market data.
 
 ## Documentation
 
@@ -56,6 +56,7 @@ Open http://localhost:3000.
 - [Engineering skills](docs/ENGINEERING-SKILLS.md)
 - [Event analysis contract](docs/EVENT-ANALYSIS-CONTRACT.md)
 - [Testing strategy](docs/TESTING-STRATEGY.md)
+- [Database and authentication](docs/DATABASE-AND-AUTH.md)
 
 ## Safety and limitations
 
