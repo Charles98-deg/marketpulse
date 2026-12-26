@@ -60,6 +60,7 @@ After deployment, verify:
 - A signed-in user can add and remove a watchlist symbol.
 - A signed-in user can save and unsave an event.
 - A signed-in user can create, update and delete a private research note.
+- A signed-in user can permanently delete their account; verify associated watchlists, saved events and private notes are cascade-deleted.
 - Gemini analysis works when configured, respects verification limits, and clearly reports whether it was persisted.
 - Headline-only OFAC records do not expose the AI analysis action.
 - The GitHub scheduled ingestion workflow completes successfully.
