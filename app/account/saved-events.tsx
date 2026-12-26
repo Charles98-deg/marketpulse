@@ -77,7 +77,7 @@ export function SavedEventsPanel() {
   }
 
   return (
-    <section className="panel saved-events-panel">
+    <section id="saved-events" className="panel saved-events-panel">
       <div className="panel-header">
         <div>
           <div className="panel-title">Saved events</div>
