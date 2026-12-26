@@ -354,3 +354,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .live-media-source > a { display:grid; place-items:center; width:26px; height:26px; border:1px solid #2b3944; border-radius:4px; color:#9aabb6; flex:none; }
 .live-media-disclaimer { padding:10px 14px; border-top:1px solid var(--line); color:#74828d; font-size:9px; line-height:1.6; }
 @media (max-width:900px) { .live-media-list { grid-template-columns:1fr; } .live-media-source { border-right:0; border-bottom:1px solid var(--line); } .live-media-source:last-child { border-bottom:0; } }
+
+.analysis-persistence { margin-top:7px; color:#7f9f8f; font-size:8px; line-height:1.5; }
