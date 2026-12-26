@@ -115,7 +115,7 @@ export default function Home() {
           </div>
           <footer className="footer">
             <span>MARKETPULSE · EVENT INTELLIGENCE</span>
-            <span>Build 0.5.0 · BLS + BEA + Federal Reserve sources · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
+            <span>Build 0.5.0 · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
           </footer>
         </main>
       </div>
