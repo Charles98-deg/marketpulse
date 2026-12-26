@@ -22,7 +22,7 @@ The first milestone is a functional event-intelligence workspace with:
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
-The first source adapter now retrieves three official monthly BLS series (CPI-U, unemployment and total nonfarm employment) through a server-side API route. These are latest published economic observations, not live market quotes. The event stream remains illustrative until a dedicated news/release ingestion pipeline is connected.
+The BLS integration now provides three official monthly economic series (CPI-U, unemployment and total nonfarm employment) plus the official BLS upcoming release calendar. These are scheduled publications and latest published observations, not live market quotes. The separate news/event stream remains illustrative until a headline ingestion pipeline is connected.
 
 ## Technology
 
@@ -46,7 +46,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 3 — First primary-source adapter.** The terminal now includes a server-side BLS connector for CPI-U, unemployment and nonfarm payroll employment observations, plus explicit loading and source-failure states. The event stream still uses fictional walkthrough fixtures. Live news ingestion, economic release-calendar scheduling, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
+**Phase 3 — First primary-source adapter.** The terminal now includes server-side BLS connectors for CPI-U, unemployment and nonfarm employment observations and the official upcoming release calendar. Both have explicit loading and source-failure states. The separate news event stream still uses fictional walkthrough fixtures. Live headline ingestion, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
 
 ## Documentation
 
