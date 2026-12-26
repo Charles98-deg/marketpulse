@@ -309,6 +309,18 @@ export function LiveEventStream() {
               </select>
             </label>
           </div>
+          <div className="event-state-filters" id="economic-calendar" aria-label="Filter by event status">
+            {eventStateFilters.map((item) => (
+              <button
+                key={item}
+                onClick={() => setEventStateFilter(item)}
+                className={eventStateFilter === item ? "event-state-filter active" : "event-state-filter"}
+                aria-pressed={eventStateFilter === item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
           <div className="event-filters">
             {categories.map((item) => (
               <button
