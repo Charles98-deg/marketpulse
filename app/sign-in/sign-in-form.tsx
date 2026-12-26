@@ -27,14 +27,14 @@ export function SignInForm({ configured }: Props) {
       if (mode === "sign-in") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace("/");
+        router.replace("/account");
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + "/auth/callback",
+            emailRedirectTo: window.location.origin + "/auth/callback?next=/account",
           },
         });
         if (error) throw error;
