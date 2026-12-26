@@ -29,26 +29,32 @@ export function SavedEventsPanel() {
   const [message, setMessage] = useState("");
   const [removing, setRemoving] = useState<string | null>(null);
 
-  async function load() {
-    setLoading(true);
-    setMessage("");
-    try {
-      const response = await fetch("/api/saved-events", {
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Saved events could not be loaded.");
-      setEvents(Array.isArray(data.savedEvents) ? data.savedEvents : []);
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Saved events could not be loaded.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      setLoading(true);
+      setMessage("");
+      try {
+        const response = await fetch("/api/saved-events", {
+          signal: controller.signal,
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Saved events could not be loaded.");
+        if (!controller.signal.aborted) {
+          setEvents(Array.isArray(data.savedEvents) ? data.savedEvents : []);
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setMessage(error instanceof Error ? error.message : "Saved events could not be loaded.");
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
     void load();
+    return () => controller.abort();
   }, []);
 
   async function removeEvent(eventId: string) {
