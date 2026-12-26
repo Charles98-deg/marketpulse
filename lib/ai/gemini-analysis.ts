@@ -71,15 +71,21 @@ function parseAnalysisOutput(
     ? value.whyItMayMatter.trim()
     : "";
 
-  if (!summary || !whyItMayMatter) return null;
+  if (
+    !summary ||
+    !whyItMayMatter ||
+    !Array.isArray(value.instrumentChannels) ||
+    !Array.isArray(value.uncertainties) ||
+    !Array.isArray(value.whatToWatch)
+  ) return null;
 
   const allowedSymbols = new Set(input.affectedInstruments);
-  const instrumentChannels = Array.isArray(value.instrumentChannels)
-    ? value.instrumentChannels
+  const seenSymbols = new Set<string>();
+  const instrumentChannels = value.instrumentChannels
         .filter(isRecord)
         .map((item): InstrumentAnalysis | null => {
           const symbol = typeof item.symbol === "string" ? item.symbol : "";
-          if (!allowedSymbols.has(symbol)) return null;
+          if (!allowedSymbols.has(symbol) || seenSymbols.has(symbol)) return null;
           const fields = [
             item.transmissionChannel,
             item.conditionalScenario,
@@ -89,6 +95,7 @@ function parseAnalysisOutput(
           if (!fields.every((field) => typeof field === "string" && field.trim().length > 0)) {
             return null;
           }
+          seenSymbols.add(symbol);
           return {
             symbol,
             transmissionChannel: String(item.transmissionChannel).trim(),
@@ -98,7 +105,7 @@ function parseAnalysisOutput(
           };
         })
         .filter((item): item is InstrumentAnalysis => item !== null)
-    : [];
+        .slice(0, 4);
 
   return {
     summary,
@@ -177,6 +184,7 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
             whyItMayMatter: { type: "string" },
             instrumentChannels: {
               type: "array",
+              maxItems: 4,
               items: {
                 type: "object",
                 properties: {
@@ -195,8 +203,8 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
                 ],
               },
             },
-            uncertainties: { type: "array", items: { type: "string" } },
-            whatToWatch: { type: "array", items: { type: "string" } },
+            uncertainties: { type: "array", maxItems: 8, items: { type: "string" } },
+            whatToWatch: { type: "array", maxItems: 8, items: { type: "string" } },
           },
           required: [
             "summary",
@@ -219,8 +227,8 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
   }
 
   const payload: unknown = await response.json();
-  if (!isRecord(payload) || !Array.isArray(payload.steps)) {
-    throw new Error("Gemini returned an unexpected interaction response.");
+  if (!isRecord(payload) || payload.status !== "completed" || !Array.isArray(payload.steps)) {
+    throw new Error("Gemini returned an incomplete or unexpected interaction response.");
   }
 
   const textOutput = payload.steps
