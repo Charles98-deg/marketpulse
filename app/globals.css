@@ -430,3 +430,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .delete-account-panel button { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:9px 12px; border:1px solid #814b53; border-radius:5px; background:#46252c; color:#f2dada; font-size:10px; }
 .delete-account-panel button:disabled { opacity:.45; cursor:not-allowed; }
 .delete-account-message { color:#f0a6a6 !important; }
+
+.account-deleted-banner { margin:0 0 16px; padding:11px 13px; border:1px solid #2d5a45; border-radius:6px; background:#11231a; color:#9be0ba; font-size:11px; }
