@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { analyzePublishedEvent } from "@/lib/ai/gemini-analysis";
+import { analyzePublishedEvent, getStoredPublicAnalysis } from "@/lib/ai/gemini-analysis";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,4 +59,24 @@ export async function POST(request: NextRequest) {
       { status: rateLimited ? 429 : 502, headers: { "Cache-Control": "no-store" } },
     );
   }
+}
+
+export async function GET(request: NextRequest) {
+  const eventId = new URL(request.url).searchParams.get("eventId");
+  if (!eventId || eventId.length > 512) {
+    return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
+  }
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json({ error: "Persistent analysis history is not configured." }, { status: 503 });
+  }
+
+  const analysis = await getStoredPublicAnalysis(eventId);
+  if (!analysis) {
+    return NextResponse.json({ error: "No saved analysis exists for this event." }, { status: 404 });
+  }
+
+  return NextResponse.json(analysis, {
+    headers: { "Cache-Control": "private, no-store" },
+  });
 }
