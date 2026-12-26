@@ -3,7 +3,7 @@ import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
-const PROMPT_VERSION = "marketpulse-event-analysis-v2";
+const PROMPT_VERSION = "marketpulse-event-analysis-v3";
 const GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1/interactions";
 
 export type InstrumentAnalysis = {
@@ -134,7 +134,7 @@ const getCachedPrimaryFeed = unstable_cache(
 
 const getCachedAnalysis = unstable_cache(
   async (input: AnalysisInput): Promise<EventAnalysis> => generateGeminiAnalysis(input),
-  ["marketpulse-gemini-event-analysis-v2"],
+  ["marketpulse-gemini-event-analysis-v3"],
   { revalidate: 21_600 },
 );
 
