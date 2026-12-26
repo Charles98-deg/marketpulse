@@ -67,7 +67,7 @@ export function parseOfacRecentActions(
     throw new Error("OFAC Recent Actions response is not valid.");
   }
 
-  const pattern = /<a href=["']([^"']*ofac\.treasury\.gov\/recent-actions\/[^"']+)["']>([\s\S]*?)<\/a><\/div><\/div><div><div[^>]*>([\s\S]*?)\s*-\s*<a href=["'][^"']+["']>([\s\S]*?)<\/a>/gi;
+  const pattern = /<a href=["']([^"']*ofac\.treasury\.gov\/recent-actions\/[^"']+)["']>([\s\S]*?)<\/a>\s*<\/div>\s*<\/div>\s*<div>\s*<div[^>]*>([\s\S]*?)\s*-\s*<a href=["'][^"']+["']>([\s\S]*?)<\/a>/gi;
   const actions = [...html.matchAll(pattern)].flatMap((match): OfacRecentAction[] => {
     const sourceUrl = safeOfacUrl(match[1]);
     const title = stripTags(match[2]);
