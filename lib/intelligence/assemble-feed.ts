@@ -1,6 +1,7 @@
 import { fetchBlsCalendar } from "@/lib/sources/bls-calendar";
 import { fetchBlsNewsFeeds } from "@/lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "@/lib/sources/bea-news";
+import { fetchFomcCalendar } from "@/lib/sources/fomc-calendar";
 import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type {
   EventSourceStatus,
@@ -14,10 +15,11 @@ export type FeedAssembly = {
 };
 
 export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
-  const [blsResult, blsNewsResult, beaNewsResult, fedResult] = await Promise.allSettled([
+  const [blsResult, blsNewsResult, beaNewsResult, fomcResult, fedResult] = await Promise.allSettled([
     fetchBlsCalendar(),
     fetchBlsNewsFeeds(),
     fetchBeaPceNewsFeed(),
+    fetchFomcCalendar(),
     fetchFederalReserveFeed(),
   ]);
 
@@ -45,6 +47,7 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         publisher: release.publisher,
         publishedAt: null,
         eventAt: release.startsAt,
+        eventTimePrecision: "instant",
         receivedAt: calendar.source.checkedAt,
         state: "scheduled",
         verification: "confirmed",
@@ -92,6 +95,7 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         publisher: announcement.publisher,
         publishedAt: announcement.publishedAt,
         eventAt: null,
+        eventTimePrecision: null,
         receivedAt,
         state: "published",
         verification: "confirmed",
@@ -208,6 +212,25 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
     });
   }
 
+  if (fomcResult.status === "fulfilled") {
+    const calendar = fomcResult.value;
+    sources.push({
+      id: calendar.source.id,
+      publisher: calendar.source.publisher,
+      status: "available",
+      checkedAt: calendar.source.checkedAt,
+    });
+    events.push(...calendar.meetings);
+  } else {
+    sources.push({
+      id: "federal-reserve-fomc-calendar",
+      publisher: "Board of Governors of the Federal Reserve System — FOMC",
+      status: "unavailable",
+      checkedAt: null,
+      message: "The official FOMC meeting calendar could not be retrieved.",
+    });
+  }
+
   if (fedResult.status === "fulfilled") {
     const feed = fedResult.value;
     sources.push({
@@ -229,6 +252,7 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         publisher: announcement.publisher,
         publishedAt: announcement.publishedAt,
         eventAt: null,
+        eventTimePrecision: null,
         receivedAt: announcement.receivedAt,
         state: "published",
         verification: "confirmed",
