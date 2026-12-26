@@ -305,8 +305,108 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     category: event.category,
   };
 
+  const analysis = await getCachedAnalysis(input);
+  const persistenceStatus = await persistPublicAnalysis(analysis, input);
+
   return {
     status: "ready",
-    analysis: await getCachedAnalysis(input),
+    analysis: { ...analysis, persistenceStatus },
   };
+}
+
+async function persistPublicAnalysis(
+  analysis: EventAnalysis,
+  input: AnalysisInput,
+): Promise<"saved" | "not_configured" | "not_saved"> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return "not_configured";
+  }
+
+  try {
+    const admin = createAdminClient();
+    const analysisKey = "public:" + input.id + ":" + GEMINI_MODEL + ":" + PROMPT_VERSION;
+    const { error } = await admin.from("ai_analyses").upsert(
+      {
+        analysis_key: analysisKey,
+        event_id: input.id,
+        user_id: null,
+        visibility: "public",
+        model_provider: "gemini",
+        model_name: GEMINI_MODEL,
+        prompt_version: PROMPT_VERSION,
+        evidence_refs: [{
+          source_id: input.sourceId,
+          source_record_id: input.sourceRecordId,
+          publisher: input.publisher,
+          published_at: input.publishedAt,
+          received_at: input.receivedAt,
+          source_url: input.sourceUrl,
+        }],
+        analysis: {
+          summary: analysis.summary,
+          whyItMayMatter: analysis.whyItMayMatter,
+          instrumentChannels: analysis.instrumentChannels,
+          uncertainties: analysis.uncertainties,
+          whatToWatch: analysis.whatToWatch,
+          marketConfirmation: analysis.marketConfirmation,
+          generatedAt: analysis.generatedAt,
+          source: analysis.source,
+        },
+        confidence: null,
+      },
+      { onConflict: "analysis_key" },
+    );
+    return error ? "not_saved" : "saved";
+  } catch {
+    return "not_saved";
+  }
+}
+
+export async function getStoredPublicAnalysis(eventId: string): Promise<EventAnalysis | null> {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return null;
+  }
+
+  try {
+    const admin = createAdminClient();
+    const { data, error } = await admin
+      .from("ai_analyses")
+      .select("analysis,model_name,created_at")
+      .eq("event_id", eventId)
+      .eq("visibility", "public")
+      .is("user_id", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (error || !data || !isRecord(data.analysis)) return null;
+    const stored = data.analysis;
+    const source = isRecord(stored.source) ? stored.source : null;
+    if (!source) return null;
+
+    return {
+      eventId,
+      model: typeof data.model_name === "string" ? data.model_name : GEMINI_MODEL,
+      generatedAt: typeof stored.generatedAt === "string" ? stored.generatedAt : data.created_at,
+      summary: typeof stored.summary === "string" ? stored.summary : "",
+      whyItMayMatter: typeof stored.whyItMayMatter === "string" ? stored.whyItMayMatter : "",
+      instrumentChannels: Array.isArray(stored.instrumentChannels)
+        ? stored.instrumentChannels as InstrumentAnalysis[]
+        : [],
+      uncertainties: strings(stored.uncertainties, 8),
+      whatToWatch: strings(stored.whatToWatch, 8),
+      marketConfirmation: "not_available",
+      persistenceStatus: "saved",
+      source: {
+        sourceId: typeof source.sourceId === "string" ? source.sourceId : "",
+        sourceRecordId: typeof source.sourceRecordId === "string" ? source.sourceRecordId : "",
+        publisher: typeof source.publisher === "string" ? source.publisher : "",
+        publishedAt: typeof source.publishedAt === "string" ? source.publishedAt : null,
+        receivedAt: typeof source.receivedAt === "string" ? source.receivedAt : null,
+        url: typeof source.url === "string" ? source.url : "",
+      },
+    };
+  } catch {
+    return null;
+  }
 }
