@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { EventResearchNote } from "@/components/event-research-note";
+import { BetaFeedbackForm } from "@/components/beta-feedback-form";
 import {
   AlertTriangle, Bookmark, BookmarkCheck, ExternalLink, RefreshCw, Search, Sparkles, X,
 } from "lucide-react";
@@ -594,6 +595,7 @@ export function LiveEventStream() {
               )}
             </aside>
           </div>
+          <BetaFeedbackForm eventId={selectedEvent?.id ?? null} />
           <div className="live-feed-footer">
             Last assembled {formatDate(state.feed.fetchedAt)} · {state.feed.events.length} source records ·
             {" "}no illustrative records included
