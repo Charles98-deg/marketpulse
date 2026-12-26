@@ -71,7 +71,7 @@ function strings(value: unknown, maximum: number): string[] {
 export function parseAnalysisOutput(
   value: unknown,
   input: Pick<AnalysisInput, "affectedInstruments">,
-): Omit<EventAnalysis, "eventId" | "model" | "generatedAt" | "marketConfirmation" | "source"> | null {
+): Omit<EventAnalysis, "eventId" | "model" | "generatedAt" | "marketConfirmation" | "persistenceStatus" | "source"> | null {
   if (!isRecord(value)) return null;
   const summary = typeof value.summary === "string" ? value.summary.trim() : "";
   const whyItMayMatter = typeof value.whyItMayMatter === "string"
