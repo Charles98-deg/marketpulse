@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, TrendingDown, TrendingUp } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 type YieldPoint = {
   maturity: "2Y" | "5Y" | "10Y" | "30Y";
@@ -34,14 +34,8 @@ function formatDate(value: string) {
 
 function ChangeLabel({ value }: { value: number | null }) {
   if (value === null) return <span className="yield-change neutral">No prior observation</span>;
-  const Icon = value > 0 ? TrendingUp : value < 0 ? TrendingDown : null;
   const label = (value > 0 ? "+" : "") + value.toFixed(1) + " bps";
-  return (
-    <span className={"yield-change " + (value > 0 ? "up" : value < 0 ? "down" : "neutral")}>
-      {Icon ? <Icon size={11} /> : null}
-      {label} vs prior session
-    </span>
-  );
+  return <span className="yield-change neutral">{label} vs prior session</span>;
 }
 
 export function TreasuryYieldPanel() {
