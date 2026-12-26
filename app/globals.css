@@ -367,3 +367,18 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .verification-reason { margin:9px 0 0; font-size:9px; line-height:1.55; }
 
 .analysis-not-available { margin-top:12px; padding:11px 12px; border:1px solid #4a402d; border-radius:6px; background:#17140f; color:#c7ae7d; font-size:10px; line-height:1.6; }
+
+.event-research-note { margin-top:16px; padding:13px; border:1px solid #283640; border-radius:7px; background:#0d1318; }
+.research-note-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+.research-note-heading h3 { display:flex; align-items:center; gap:7px; margin:0; color:#dce5eb; font-size:11px; font-weight:650; }
+.research-note-saved { color:#73d4a3; font-size:9px; }
+.research-note-field { display:block; margin-top:10px; }
+.research-note-field > span { display:block; margin-bottom:6px; color:#82919c; font-size:9px; }
+.research-note-field input, .research-note-field textarea { width:100%; border:1px solid #2b3741; border-radius:5px; background:#090e12; color:#dfe7ec; padding:9px; font:inherit; font-size:10px; outline:none; }
+.research-note-field textarea { resize:vertical; min-height:100px; line-height:1.6; }
+.research-note-field input:focus, .research-note-field textarea:focus { border-color:#4d8068; box-shadow:0 0 0 2px rgba(94,214,160,.08); }
+.research-note-actions { display:flex; align-items:center; gap:8px; margin-top:10px; }
+.research-note-delete { display:inline-flex; align-items:center; gap:5px; padding:8px 10px; border:1px solid #49333a; border-radius:5px; background:#1c1115; color:#d38b8b; font-size:9px; }
+.research-note-delete:disabled { opacity:.5; cursor:not-allowed; }
+.research-note-message { margin:9px 0 0; color:#8a9aa5; font-size:9px; line-height:1.5; }
+.research-note-message a { color:var(--green); }
