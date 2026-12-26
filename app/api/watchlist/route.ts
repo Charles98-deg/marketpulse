@@ -49,7 +49,7 @@ export async function GET() {
   if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to access your watchlist." }, { status: 401 });
+    return privateJson({ error: "Sign in to access your watchlist." }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -60,14 +60,14 @@ export async function GET() {
     .maybeSingle();
 
   if (error) {
-    return NextResponse.json({ error: "Your watchlist could not be loaded." }, { status: 500 });
+    return privateJson({ error: "Your watchlist could not be loaded." }, { status: 500 });
   }
 
   const symbols = data?.watchlist_instruments
     .map((item) => item.symbol)
     .filter((symbol): symbol is Instrument => allowedSymbols.includes(symbol as Instrument)) ?? [];
 
-  return NextResponse.json({
+  return privateJson({
     watchlistId: data?.id ?? null,
     name: data?.name ?? "Main watchlist",
     symbols,
@@ -78,21 +78,21 @@ export async function POST(request: NextRequest) {
   if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+    return privateJson({ error: "Sign in to update your watchlist." }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
+    return privateJson({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
   const symbol = typeof body === "object" && body !== null && "symbol" in body
     ? body.symbol
     : null;
   if (typeof symbol !== "string" || !allowedSymbols.includes(symbol as Instrument)) {
-    return NextResponse.json({ error: "Choose a supported MarketPulse instrument." }, { status: 400 });
+    return privateJson({ error: "Choose a supported MarketPulse instrument." }, { status: 400 });
   }
 
   try {
@@ -104,9 +104,9 @@ export async function POST(request: NextRequest) {
         { onConflict: "watchlist_id,symbol", ignoreDuplicates: true },
       );
     if (error) throw error;
-    return NextResponse.json({ status: "saved", symbol });
+    return privateJson({ status: "saved", symbol });
   } catch {
-    return NextResponse.json({ error: "The instrument could not be added." }, { status: 500 });
+    return privateJson({ error: "The instrument could not be added." }, { status: 500 });
   }
 }
 
@@ -114,21 +114,21 @@ export async function DELETE(request: NextRequest) {
   if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
+    return privateJson({ error: "Sign in to update your watchlist." }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
+    return privateJson({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
   const symbol = typeof body === "object" && body !== null && "symbol" in body
     ? body.symbol
     : null;
   if (typeof symbol !== "string" || !allowedSymbols.includes(symbol as Instrument)) {
-    return NextResponse.json({ error: "Choose a supported MarketPulse instrument." }, { status: 400 });
+    return privateJson({ error: "Choose a supported MarketPulse instrument." }, { status: 400 });
   }
 
   const { data: watchlist, error: watchlistError } = await supabase
@@ -139,9 +139,9 @@ export async function DELETE(request: NextRequest) {
     .maybeSingle();
 
   if (watchlistError) {
-    return NextResponse.json({ error: "Your watchlist could not be loaded." }, { status: 500 });
+    return privateJson({ error: "Your watchlist could not be loaded." }, { status: 500 });
   }
-  if (!watchlist) return NextResponse.json({ status: "removed", symbol });
+  if (!watchlist) return privateJson({ status: "removed", symbol });
 
   const { error } = await supabase
     .from("watchlist_instruments")
@@ -150,8 +150,8 @@ export async function DELETE(request: NextRequest) {
     .eq("symbol", symbol);
 
   if (error) {
-    return NextResponse.json({ error: "The instrument could not be removed." }, { status: 500 });
+    return privateJson({ error: "The instrument could not be removed." }, { status: 500 });
   }
 
-  return NextResponse.json({ status: "removed", symbol });
+  return privateJson({ status: "removed", symbol });
 }
