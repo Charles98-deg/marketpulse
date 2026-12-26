@@ -44,8 +44,17 @@ type State =
 const categories: CategoryFilter[] = ["All", "Macro", "Central banks", "Geopolitics"];
 const instruments = ["NAS100", "US30", "US500", "XAUUSD"];
 
-function formatDate(value: string | null) {
+function formatDate(
+  value: string | null,
+  precision: IntelligenceEvent["eventTimePrecision"] = null,
+) {
   if (!value) return "Not provided";
+  if (precision === "date_only" || /^\\d{4}-\\d{2}-\\d{2}$/.test(value)) {
+    return new Intl.DateTimeFormat(undefined, {
+      dateStyle: "medium",
+      timeZone: "UTC",
+    }).format(new Date(value + (value.length === 10 ? "T00:00:00Z" : ""))) + " · date only";
+  }
   return new Intl.DateTimeFormat(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -54,9 +63,14 @@ function formatDate(value: string | null) {
 }
 
 function VerificationLabel({ event }: { event: IntelligenceEvent }) {
+  const label = event.verification === "confirmed"
+    ? "OFFICIAL SOURCE"
+    : event.verification === "developing"
+      ? "TENTATIVE SCHEDULE"
+      : "UNVERIFIED";
   return (
-    <span className="tag verification confirmed" title={event.verificationReason}>
-      OFFICIAL SOURCE
+    <span className={"tag verification " + event.verification} title={event.verificationReason}>
+      {label}
     </span>
   );
 }
@@ -325,7 +339,7 @@ export function LiveEventStream() {
                   </div>
                   <div className="live-event-time">
                     {event.state === "scheduled" ? "Scheduled" : "Published"} ·
-                    {" "}{formatDate(event.eventAt ?? event.publishedAt)}
+                    {" "}{formatDate(event.eventAt ?? event.publishedAt, event.eventTimePrecision)}
                   </div>
                 </button>
               ))}
@@ -378,7 +392,7 @@ export function LiveEventStream() {
                     <div className="timestamp-grid">
                       <div>
                         <span>{selectedEvent.state === "scheduled" ? "Scheduled time" : "Publisher time"}</span>
-                        <strong>{formatDate(selectedEvent.eventAt ?? selectedEvent.publishedAt)}</strong>
+                        <strong>{formatDate(selectedEvent.eventAt ?? selectedEvent.publishedAt, selectedEvent.eventTimePrecision)}</strong>
                       </div>
                       <div>
                         <span>Received by MarketPulse</span>
