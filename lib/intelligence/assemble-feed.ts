@@ -3,6 +3,7 @@ import { fetchBlsNewsFeeds } from "@/lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "@/lib/sources/bea-news";
 import { fetchFomcCalendar } from "@/lib/sources/fomc-calendar";
 import { fetchStateDepartmentFeed } from "@/lib/sources/state-department";
+import { fetchOfacRecentActions } from "@/lib/sources/ofac-recent-actions";
 import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type {
   EventSourceStatus,
@@ -16,12 +17,13 @@ export type FeedAssembly = {
 };
 
 export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
-  const [blsResult, blsNewsResult, beaNewsResult, fomcResult, stateResult, fedResult] = await Promise.allSettled([
+  const [blsResult, blsNewsResult, beaNewsResult, fomcResult, stateResult, ofacResult, fedResult] = await Promise.allSettled([
     fetchBlsCalendar(),
     fetchBlsNewsFeeds(),
     fetchBeaPceNewsFeed(),
     fetchFomcCalendar(),
     fetchStateDepartmentFeed(),
+    fetchOfacRecentActions(),
     fetchFederalReserveFeed(),
   ]);
 
@@ -286,6 +288,60 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
       status: "unavailable",
       checkedAt: null,
       message: "The official State Department press release feed could not be retrieved.",
+    });
+  }
+
+  if (ofacResult.status === "fulfilled") {
+    const ofacFeed = ofacResult.value;
+    sources.push({
+      id: ofacFeed.source.id,
+      publisher: ofacFeed.source.publisher,
+      status: "available",
+      checkedAt: ofacFeed.source.checkedAt,
+    });
+
+    for (const action of ofacFeed.actions) {
+      events.push({
+        id: action.id,
+        sourceId: action.sourceId,
+        sourceRecordId: action.sourceRecordId,
+        sourceType: "official_announcement",
+        category: "Geopolitics",
+        title: action.title,
+        summary: action.summary,
+        publisher: action.publisher,
+        publishedAt: null,
+        eventAt: action.eventDate,
+        eventTimePrecision: "date_only",
+        receivedAt: action.receivedAt,
+        state: "published",
+        verification: "confirmed",
+        verificationReason: "The headline and date appear in the official OFAC Recent Actions index. The full notice text has not been retrieved into this record.",
+        affectedInstruments: action.affectedInstruments,
+        facts: [
+          "OFAC listing date: " + action.eventDate + ".",
+          "OFAC category: " + action.categoryLabel + ".",
+          "The official index provides the headline and date; full notice details are not attached.",
+        ],
+        interpretation: "This is an official OFAC listing headline. No substantive interpretation is generated until the full notice text is available.",
+        uncertainty: [
+          "The full sanctions notice has not been retrieved; the headline alone is insufficient for reliable interpretation.",
+          "The underlying designations, entities, licenses or removals are not detailed in this record.",
+          "No market-price, yield, dollar-index or volatility observations are connected.",
+        ],
+        analysisEligible: false,
+        analysisUnavailableReason: "The OFAC index supplies only a headline and date. Open the official notice; AI analysis remains disabled until its full text is attached.",
+        sourceUrl: action.sourceUrl,
+        isIllustrative: false,
+      });
+    }
+  } else {
+    sources.push({
+      id: "ofac-recent-actions",
+      publisher: "U.S. Department of the Treasury — Office of Foreign Assets Control",
+      status: "unavailable",
+      checkedAt: null,
+      message: "The official OFAC Recent Actions index could not be retrieved.",
     });
   }
 
