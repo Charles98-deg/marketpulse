@@ -117,8 +117,6 @@ export async function fetchFederalReserveFeed(): Promise<FederalReserveFeed> {
   const response = await fetch(FEDERAL_RESERVE_SOURCE.feedUrl, {
     headers: { Accept: "application/rss+xml, application/xml, text/xml;q=0.9" },
     signal: AbortSignal.timeout(12_000),
-    cache: "force-cache",
-    next: { revalidate: FEDERAL_RESERVE_SOURCE.cacheSeconds },
   });
 
   if (!response.ok) {
