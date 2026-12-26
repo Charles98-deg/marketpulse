@@ -3,7 +3,7 @@ export const BLS_CALENDAR_SOURCE = {
   feedUrl: "https://www.bls.gov/schedule/news_release/bls.ics",
   calendarUrl: "https://www.bls.gov/schedule/",
   timeZone: "America/New_York",
-  cacheSeconds: 21_600,
+  cacheSeconds: 900,
 } as const;
 
 export type ScheduledRelease = {
@@ -178,8 +178,6 @@ export async function fetchBlsCalendar(): Promise<BlsCalendar> {
   const response = await fetch(BLS_CALENDAR_SOURCE.feedUrl, {
     headers: { Accept: "text/calendar, text/plain;q=0.9" },
     signal: AbortSignal.timeout(12_000),
-    cache: "force-cache",
-    next: { revalidate: BLS_CALENDAR_SOURCE.cacheSeconds },
   });
 
   if (!response.ok) {
