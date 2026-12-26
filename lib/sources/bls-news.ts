@@ -11,7 +11,7 @@ export const BLS_NEWS_FEEDS = [
     key: "employment",
     publisher: "U.S. Bureau of Labor Statistics — Employment Situation",
     url: "https://www.bls.gov/feed/empsit.rss",
-    affectedInstruments: ["NAS100", "US30", "US500"],
+    affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
   },
 ] as const;
 
