@@ -416,3 +416,7 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .legal-content ul { padding-left:19px; color:#aab6bf; font-size:11px; line-height:1.8; }
 .legal-content li + li { margin-top:6px; }
 @media (max-width:600px) { .legal-header { padding:0 15px; } .legal-content { padding:28px 16px 56px; } .legal-content h1 { font-size:25px; } }
+
+.auth-legal { display:flex !important; flex-direction:row !important; align-items:flex-start; gap:9px; color:#9eabb5 !important; font-size:10px !important; line-height:1.6; }
+.auth-legal input { width:14px; height:14px; flex:0 0 14px; margin:2px 0 0; accent-color:#5ed6a0; }
+.auth-legal a { color:#9bd7ba; text-decoration:underline; text-underline-offset:2px; }
