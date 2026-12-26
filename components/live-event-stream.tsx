@@ -1,0 +1,295 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import {
+  AlertTriangle, ExternalLink, RefreshCw, Search, X,
+} from "lucide-react";
+import type {
+  EventSourceStatus,
+  IntelligenceEvent,
+  IntelligenceFeed,
+} from "@/lib/intelligence-events";
+
+type CategoryFilter = "All" | "Macro" | "Central banks" | "Geopolitics";
+type State =
+  | { status: "loading" }
+  | { status: "ready"; feed: IntelligenceFeed }
+  | { status: "error"; message: string };
+
+const categories: CategoryFilter[] = ["All", "Macro", "Central banks", "Geopolitics"];
+const instruments = ["NAS100", "US30", "US500", "XAUUSD"];
+
+function formatDate(value: string | null) {
+  if (!value) return "Not provided";
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZoneName: "short",
+  }).format(new Date(value));
+}
+
+function VerificationLabel({ event }: { event: IntelligenceEvent }) {
+  return (
+    <span className="tag verification confirmed" title={event.verificationReason}>
+      OFFICIAL SOURCE
+    </span>
+  );
+}
+
+function SourceHealth({ sources }: { sources: EventSourceStatus[] }) {
+  return (
+    <div className="live-source-strip" aria-label="Primary source connection status">
+      {sources.map((source) => (
+        <span className="live-source-item" key={source.id}>
+          <span className={source.status === "available" ? "connected-dot" : "error-dot"} />
+          {source.publisher}
+          <strong>{source.status === "available" ? "Available" : "Unavailable"}</strong>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function LiveEventStream() {
+  const [state, setState] = useState<State>({ status: "loading" });
+  const [retry, setRetry] = useState(0);
+  const [category, setCategory] = useState<CategoryFilter>("All");
+  const [query, setQuery] = useState("");
+  const [instrument, setInstrument] = useState("All instruments");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    async function load() {
+      setState({ status: "loading" });
+      try {
+        const response = await fetch("/api/events", {
+          signal: controller.signal,
+          cache: "no-store",
+          headers: { Accept: "application/json" },
+        });
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload?.error?.message ?? "Primary event sources are unavailable.");
+        }
+        if (active) setState({ status: "ready", feed: payload as IntelligenceFeed });
+      } catch (error) {
+        if (!active || (error instanceof Error && error.name === "AbortError")) return;
+        setState({
+          status: "error",
+          message: error instanceof Error ? error.message : "Unable to load the event feed.",
+        });
+      }
+    }
+
+    void load();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [retry]);
+
+  const events = state.status === "ready" ? state.feed.events : [];
+  const filteredEvents = useMemo(() => {
+    const normalized = query.trim().toLocaleLowerCase();
+    return events.filter((event) => {
+      const matchesCategory = category === "All" || event.category === category;
+      const matchesInstrument =
+        instrument === "All instruments" || event.affectedInstruments.includes(instrument);
+      const searchable = [
+        event.title,
+        event.summary,
+        event.publisher,
+        event.category,
+        ...event.affectedInstruments,
+      ].join(" ").toLocaleLowerCase();
+      return matchesCategory && matchesInstrument && (!normalized || searchable.includes(normalized));
+    });
+  }, [events, category, instrument, query]);
+
+  const selectedEvent =
+    filteredEvents.find((event) => event.id === selectedId) ?? filteredEvents[0] ?? null;
+
+  return (
+    <section className="panel live-event-panel" aria-labelledby="live-event-title">
+      <div className="panel-header">
+        <div>
+          <div className="panel-title" id="live-event-title">Primary-source event stream</div>
+          <div className="panel-meta panel-meta-spaced">
+            Official BLS scheduled releases and Federal Reserve monetary-policy publications
+          </div>
+        </div>
+        <button
+          className="refresh-feed-button"
+          onClick={() => setRetry((value) => value + 1)}
+          disabled={state.status === "loading"}
+        >
+          <RefreshCw size={12} className={state.status === "loading" ? "spin-icon" : ""} />
+          Refresh
+        </button>
+      </div>
+
+      {state.status === "loading" && (
+        <div className="economic-state" role="status">
+          <RefreshCw size={15} className="spin-icon" /> Loading primary-source events…
+        </div>
+      )}
+
+      {state.status === "error" && (
+        <div className="economic-state economic-error" role="alert">
+          <AlertTriangle size={16} />
+          <div>
+            <strong>Primary event sources are unavailable.</strong>
+            <p>{state.message} No sample events are being substituted.</p>
+            <button className="retry-button" onClick={() => setRetry((value) => value + 1)}>
+              <RefreshCw size={12} /> Retry sources
+            </button>
+          </div>
+        </div>
+      )}
+
+      {state.status === "ready" && (
+        <>
+          <SourceHealth sources={state.feed.sources} />
+          {state.feed.partial && (
+            <div className="partial-feed-notice">
+              One or more providers are unavailable. The records below come only from the sources marked available.
+            </div>
+          )}
+          <div className="event-controls">
+            <label className="search-field">
+              <Search size={14} />
+              <input
+                aria-label="Search primary-source events"
+                placeholder="Search event, publisher or instrument…"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query && (
+                <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search">
+                  <X size={13} />
+                </button>
+              )}
+            </label>
+            <label className="instrument-select-label">
+              <span className="sr-only">Filter by instrument</span>
+              <select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
+                <option>All instruments</option>
+                {instruments.map((symbol) => <option key={symbol}>{symbol}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="event-filters">
+            {categories.map((item) => (
+              <button
+                key={item}
+                onClick={() => setCategory(item)}
+                className={`filter ${category === item ? "active" : ""}`}
+                aria-pressed={category === item}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <div className="live-event-workspace">
+            <div className="event-list">
+              {filteredEvents.map((event) => (
+                <button
+                  className={`event-card ${selectedEvent?.id === event.id ? "selected" : ""}`}
+                  key={event.id}
+                  onClick={() => setSelectedId(event.id)}
+                  aria-pressed={selectedEvent?.id === event.id}
+                >
+                  <div className="event-card-top">
+                    <span className="event-category">{event.category}</span>
+                    <span className={`event-state-pill ${event.state}`}>
+                      {event.state === "scheduled" ? "SCHEDULED" : "PUBLISHED"}
+                    </span>
+                  </div>
+                  <div className="event-title">{event.title}</div>
+                  <div className="event-desc">{event.summary}</div>
+                  <div className="event-card-bottom">
+                    <span>{event.publisher}</span>
+                    <VerificationLabel event={event} />
+                  </div>
+                  <div className="live-event-time">
+                    {event.state === "scheduled" ? "Scheduled" : "Published"} ·
+                    {" "}{formatDate(event.eventAt ?? event.publishedAt)}
+                  </div>
+                </button>
+              ))}
+              {filteredEvents.length === 0 && (
+                <div className="empty-state">
+                  No primary-source records match these filters. Try another category or instrument.
+                </div>
+              )}
+            </div>
+
+            <aside className="event-detail" aria-live="polite">
+              {selectedEvent ? (
+                <>
+                  <div className="detail-header">
+                    <div>
+                      <div className="eyebrow">PRIMARY-SOURCE RECORD</div>
+                      <h2>{selectedEvent.title}</h2>
+                    </div>
+                    <VerificationLabel event={selectedEvent} />
+                  </div>
+                  <div className="detail-section">
+                    <div className="detail-label">SOURCE & PROVENANCE</div>
+                    <div className="detail-value">{selectedEvent.publisher}</div>
+                    <div className="timestamp-grid">
+                      <div>
+                        <span>{selectedEvent.state === "scheduled" ? "Scheduled time" : "Publisher time"}</span>
+                        <strong>{formatDate(selectedEvent.eventAt ?? selectedEvent.publishedAt)}</strong>
+                      </div>
+                      <div>
+                        <span>Received by MarketPulse</span>
+                        <strong>{formatDate(selectedEvent.receivedAt)}</strong>
+                      </div>
+                    </div>
+                    <div className="detail-muted">{selectedEvent.verificationReason}</div>
+                    <a className="source-link" href={selectedEvent.sourceUrl} target="_blank" rel="noreferrer">
+                      Open original publisher <ExternalLink size={12} />
+                    </a>
+                  </div>
+                  <div className="detail-section">
+                    <div className="detail-label">RECORDED FACTS</div>
+                    <ul className="detail-list">
+                      {selectedEvent.facts.map((fact) => <li key={fact}>{fact}</li>)}
+                    </ul>
+                  </div>
+                  <div className="detail-section">
+                    <div className="detail-label">INTERPRETATION</div>
+                    <p className="detail-paragraph">{selectedEvent.interpretation}</p>
+                  </div>
+                  <div className="detail-section">
+                    <div className="detail-label">UNCERTAINTY & MISSING EVIDENCE</div>
+                    <ul className="detail-list uncertainty-list">
+                      {selectedEvent.uncertainty.map((item) => <li key={item}>{item}</li>)}
+                    </ul>
+                  </div>
+                  <div className="detail-instruments">
+                    <span className="detail-label">INSTRUMENTS TO REVIEW</span>
+                    <div className="instrument-chips">
+                      {selectedEvent.affectedInstruments.map((symbol) => <span key={symbol}>{symbol}</span>)}
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="empty-state">Select a source record to inspect its evidence and provenance.</div>
+              )}
+            </aside>
+          </div>
+          <div className="live-feed-footer">
+            Last assembled {formatDate(state.feed.fetchedAt)} · {state.feed.events.length} source records ·
+            {" "}no illustrative records included
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
