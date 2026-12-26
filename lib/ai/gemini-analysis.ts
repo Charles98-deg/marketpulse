@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchOfacNoticeDetails } from "@/lib/sources/ofac-recent-actions";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
 const PROMPT_VERSION = "marketpulse-event-analysis-v3";
@@ -135,6 +136,12 @@ const getCachedPrimaryFeed = unstable_cache(
 const getCachedAnalysis = unstable_cache(
   async (input: AnalysisInput): Promise<EventAnalysis> => generateGeminiAnalysis(input),
   ["marketpulse-gemini-event-analysis-v3"],
+  { revalidate: 21_600 },
+);
+
+const getCachedOfacNotice = unstable_cache(
+  async (sourceUrl: string) => fetchOfacNoticeDetails(sourceUrl),
+  ["marketpulse-ofac-notice-context-v1"],
   { revalidate: 21_600 },
 );
 
@@ -292,32 +299,63 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     return { status: "not_published" };
   }
 
-  const sourceText = [event.title, event.summary, ...event.facts].join(" ").trim();
+  let analysisEvent = event;
+
+  if (event.analysisEligible === false) {
+    if (event.sourceId !== "ofac-recent-actions") {
+      return { status: "insufficient_evidence" };
+    }
+
+    try {
+      const notice = await getCachedOfacNotice(event.sourceUrl);
+      analysisEvent = {
+        ...event,
+        summary: notice.summaryText,
+        receivedAt: notice.checkedAt,
+        facts: [
+          ...event.facts,
+          "Official notice title: " + notice.title,
+          "Full notice context retrieved at: " + notice.checkedAt,
+          ...notice.relatedPressReleases.map((item) => "Related State Department release: " + item.title + " — " + item.url),
+        ],
+        verificationReason: "The official OFAC notice page was retrieved. Its publication and listed actions are confirmed as OFAC publications; this does not establish market effects or independently verify external consequences.",
+        uncertainty: [
+          ...event.uncertainty,
+          "The AI context includes the notice introduction, section headings and related State Department links, but omits individual sanctions-list personal identifiers. Consult the original notice for the complete designation details.",
+        ],
+        analysisEligible: true,
+      };
+    } catch {
+      return { status: "insufficient_evidence" };
+    }
+  }
+
+  const sourceText = [analysisEvent.title, analysisEvent.summary, ...analysisEvent.facts].join(" ").trim();
   if (sourceText.length < 45) return { status: "insufficient_evidence" };
 
   const input: AnalysisInput = {
-    id: event.id,
-    sourceId: event.sourceId,
-    sourceRecordId: event.sourceRecordId,
-    title: event.title,
-    summary: event.summary,
-    publisher: event.publisher,
-    publishedAt: event.publishedAt,
-    sourceUrl: event.sourceUrl,
-    affectedInstruments: event.affectedInstruments,
-    facts: event.facts,
-    category: event.category,
-    verification: event.verification,
-    verificationReason: event.verificationReason,
-    uncertainty: event.uncertainty,
+    id: analysisEvent.id,
+    sourceId: analysisEvent.sourceId,
+    sourceRecordId: analysisEvent.sourceRecordId,
+    title: analysisEvent.title,
+    summary: analysisEvent.summary,
+    publisher: analysisEvent.publisher,
+    publishedAt: analysisEvent.publishedAt,
+    sourceUrl: analysisEvent.sourceUrl,
+    affectedInstruments: analysisEvent.affectedInstruments,
+    facts: analysisEvent.facts,
+    category: analysisEvent.category,
+    verification: analysisEvent.verification,
+    verificationReason: analysisEvent.verificationReason,
+    uncertainty: analysisEvent.uncertainty,
   };
 
   const cachedAnalysis = await getCachedAnalysis(input);
   const analysis = {
     ...cachedAnalysis,
-    source: { ...cachedAnalysis.source, receivedAt: event.receivedAt },
+    source: { ...cachedAnalysis.source, receivedAt: analysisEvent.receivedAt },
   };
-  const persistenceStatus = await persistPublicAnalysis(analysis, input, event.receivedAt);
+  const persistenceStatus = await persistPublicAnalysis(analysis, input, analysisEvent.receivedAt);
 
   return {
     status: "ready",
