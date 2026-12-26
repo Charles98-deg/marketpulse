@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchBlsCalendar } from "../lib/sources/bls-calendar";
 import { fetchBlsNewsFeeds } from "../lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "../lib/sources/bea-news";
+import { fetchFomcCalendar } from "../lib/sources/fomc-calendar";
 import { fetchFederalReserveFeed } from "../lib/sources/federal-reserve";
 import { assemblePrimarySourceFeed } from "../lib/intelligence/assemble-feed";
 
 vi.mock("../lib/sources/bls-calendar", () => ({ fetchBlsCalendar: vi.fn() }));
 vi.mock("../lib/sources/bls-news", () => ({ fetchBlsNewsFeeds: vi.fn() }));
 vi.mock("../lib/sources/bea-news", () => ({ fetchBeaPceNewsFeed: vi.fn() }));
+vi.mock("../lib/sources/fomc-calendar", () => ({ fetchFomcCalendar: vi.fn() }));
 vi.mock("../lib/sources/federal-reserve", () => ({ fetchFederalReserveFeed: vi.fn() }));
 
 const checkedAt = "2026-12-26T14:00:00.000Z";
@@ -68,6 +70,37 @@ describe("primary-source event assembly", () => {
         affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
       }],
     });
+    vi.mocked(fetchFomcCalendar).mockResolvedValue({
+      source: {
+        id: "federal-reserve-fomc-calendar",
+        publisher: "Federal Reserve FOMC",
+        status: "available",
+        checkedAt,
+      },
+      meetings: [{
+        id: "fomc-2027-01-26-27",
+        sourceId: "federal-reserve-fomc-calendar",
+        sourceRecordId: "fomc-2027-01-26-27",
+        sourceType: "official_schedule",
+        category: "Central banks",
+        title: "FOMC meeting · 26–27 January 2027",
+        summary: "Official FOMC calendar meeting date range.",
+        publisher: "Federal Reserve FOMC",
+        publishedAt: null,
+        eventAt: "2027-01-26",
+        eventTimePrecision: "date_only",
+        receivedAt: checkedAt,
+        state: "scheduled",
+        verification: "developing",
+        verificationReason: "Future date is tentative.",
+        affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
+        facts: ["Meeting dates: 26–27 January 2027."],
+        interpretation: "No decision before the meeting.",
+        uncertainty: ["Exact statement time not supplied."],
+        sourceUrl: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        isIllustrative: false,
+      }],
+    });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [{
@@ -89,10 +122,11 @@ describe("primary-source event assembly", () => {
 
     expect(result.unavailable).toBe(false);
     expect(result.feed.partial).toBe(false);
-    expect(result.feed.events).toHaveLength(4);
+    expect(result.feed.events).toHaveLength(5);
     expect(result.feed.events.map((event) => event.sourceType)).toContain("official_schedule");
     expect(result.feed.events.some((event) => event.sourceId === "bea-personal-income-rss")).toBe(true);
-    expect(result.feed.sources).toHaveLength(5);
+    expect(result.feed.events.some((event) => event.eventTimePrecision === "date_only")).toBe(true);
+    expect(result.feed.sources).toHaveLength(6);
   });
 
   it("keeps available source events when one provider fails", async () => {
@@ -105,6 +139,15 @@ describe("primary-source event assembly", () => {
       announcements: [],
     });
     vi.mocked(fetchBeaPceNewsFeed).mockRejectedValue(new Error("BEA down"));
+    vi.mocked(fetchFomcCalendar).mockResolvedValue({
+      source: {
+        id: "federal-reserve-fomc-calendar",
+        publisher: "Federal Reserve FOMC",
+        status: "available",
+        checkedAt,
+      },
+      meetings: [],
+    });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [],
