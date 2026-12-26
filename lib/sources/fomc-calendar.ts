@@ -165,6 +165,7 @@ export async function fetchFomcCalendar(): Promise<FomcCalendarResult> {
   const html = await response.text();
   const checkedAt = new Date();
   const meetings = parseFomcCalendar(html, checkedAt);
+  if (meetings.length === 0) throw new Error("No future FOMC meetings could be parsed.");
 
   return {
     source: {
