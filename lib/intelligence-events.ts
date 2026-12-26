@@ -3,6 +3,7 @@ import type { EventCategory } from "@/lib/events";
 export type IntelligenceEvent = {
   id: string;
   sourceId: string;
+  sourceRecordId: string;
   sourceType: "official_schedule" | "official_announcement";
   category: EventCategory;
   title: string;
