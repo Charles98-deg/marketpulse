@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { validateFeedback } from "@/lib/feedback-validation";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,22 @@ export async function POST(request: NextRequest) {
     const { data, error: authError } = await supabase.auth.getUser();
     if (authError || !data.user) {
       return NextResponse.json({ error: "Sign in to submit beta feedback." }, { status: 401 });
+    }
+
+    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
+      const admin = createAdminClient();
+      const { count, error: rateError } = await admin
+        .from("beta_feedback")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", data.user.id)
+        .gte("created_at", new Date(Date.now() - 60_000).toISOString());
+
+      if (rateError) {
+        return NextResponse.json({ error: "Feedback could not be submitted right now." }, { status: 503 });
+      }
+      if ((count ?? 0) >= 1) {
+        return NextResponse.json({ error: "Please wait one minute before submitting more feedback." }, { status: 429 });
+      }
     }
 
     const { error } = await supabase.from("beta_feedback").insert({
