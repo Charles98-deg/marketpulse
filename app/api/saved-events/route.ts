@@ -36,6 +36,9 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return NextResponse.json({ error: "Account storage is not configured." }, { status: 503 });
+  }
   const { supabase, userId } = await getUserClient();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to save events." }, { status: 401 });
@@ -76,6 +79,9 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return NextResponse.json({ error: "Account storage is not configured." }, { status: 503 });
+  }
   const { supabase, userId } = await getUserClient();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to manage saved events." }, { status: 401 });
