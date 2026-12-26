@@ -332,3 +332,7 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
   .market-reference-grid { grid-template-columns:1fr; padding:10px; }
   .market-reference-widget { height:280px; }
 }
+
+.market-reference-attribution { padding:8px 14px 0; color:#74828d; font-size:9px; }
+.market-reference-attribution a { color:#a8bac7; text-decoration:none; }
+.market-reference-attribution a:hover { color:var(--green); }
