@@ -157,3 +157,12 @@ MarketPulse does not rehost, extract or redistribute these streams. Access, auth
 - Future two-day meeting ranges are parsed into scheduled event records.
 - The first meeting day is stored as a date-only value. No meeting start time or statement publication time is inferred.
 - The Federal Reserve states that future meeting dates are tentative until confirmed at the preceding meeting; those entries are therefore labelled `developing`, not confirmed.
+
+## U.S. Department of State press releases
+
+- Official RSS feed directory: https://www.state.gov/rss-feeds
+- Press release feed: https://www.state.gov/rss-feed/press-releases/feed/
+- Connector: `lib/sources/state-department.ts`
+- The adapter retains title, article URL, GUID, publisher timestamp, office attribution, document type, stated location and publisher-written article text.
+- Records are categorized as geopolitics and mapped to all four monitored instruments as a relevance prompt, not as a claim of price impact.
+- The event is marked as an official publication. This confirms that the Department published the statement; it does not independently verify every underlying claim.
