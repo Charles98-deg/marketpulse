@@ -1,24 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
-  FileText, LayoutDashboard, Radio, Search, ShieldCheck,
-  SlidersHorizontal, Sparkles, Waves, X, Zap,
+  FileText, LayoutDashboard, Radio, ShieldCheck, SlidersHorizontal, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { ReleaseCalendarPanel } from "@/components/release-calendar-panel";
 import { FederalReserveFeedPanel } from "@/components/federal-reserve-feed-panel";
-import {
-  illustrativeEvents,
-  searchEvents,
-  type EventCategory,
-  type MarketEvent,
-} from "@/lib/events";
-
-type CategoryFilter = "All" | EventCategory;
-const categories: CategoryFilter[] = ["All", "Macro", "Central banks", "Geopolitics"];
-
+import { LiveEventStream } from "@/components/live-event-stream";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
   { symbol: "US30", name: "Dow Jones" },
@@ -26,33 +16,8 @@ const instruments = [
   { symbol: "XAUUSD", name: "Gold / US Dollar" },
 ];
 
-function VerificationLabel({ state }: { state: MarketEvent["verification"] }) {
-  const labels = {
-    confirmed: "CONFIRMED",
-    developing: "DEVELOPING",
-    unverified: "UNVERIFIED",
-  };
-  return <span className={`tag verification ${state}`}>{labels[state]}</span>;
-}
-
 export default function Home() {
-  const [category, setCategory] = useState<CategoryFilter>("All");
-  const [query, setQuery] = useState("");
-  const [instrument, setInstrument] = useState("All instruments");
-  const [selectedId, setSelectedId] = useState<string | null>(illustrativeEvents[0]?.id ?? null);
   const [activeNav, setActiveNav] = useState("Overview");
-
-  const filteredEvents = useMemo(() => {
-    const byCategory = category === "All"
-      ? illustrativeEvents
-      : illustrativeEvents.filter((event) => event.category === category);
-    const byInstrument = instrument === "All instruments"
-      ? byCategory
-      : byCategory.filter((event) => event.affectedInstruments.includes(instrument));
-    return searchEvents(byInstrument, query);
-  }, [category, instrument, query]);
-
-  const selectedEvent = filteredEvents.find((event) => event.id === selectedId) ?? filteredEvents[0] ?? null;
 
   const navItems = [
     { label: "Overview", icon: LayoutDashboard },
@@ -117,110 +82,7 @@ export default function Home() {
 
           <EconomicDataPanel />
 
-          <section className="panel">
-            <div className="panel-header">
-              <div>
-                <div className="panel-title">Event stream</div>
-                <div className="panel-meta panel-meta-spaced">Search, filter and inspect structured event records</div>
-              </div>
-              <span className="panel-meta">{filteredEvents.length} records</span>
-            </div>
-            <div className="event-controls">
-              <label className="search-field">
-                <Search size={14} />
-                <input
-                  aria-label="Search events"
-                  placeholder="Search event, source or instrument..."
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                />
-                {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={13} /></button>}
-              </label>
-              <label className="instrument-select-label">
-                <span className="sr-only">Filter by instrument</span>
-                <select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
-                  <option>All instruments</option>
-                  {instruments.map((item) => <option key={item.symbol}>{item.symbol}</option>)}
-                </select>
-              </label>
-            </div>
-            <div className="event-filters">
-              {categories.map((item) => (
-                <button key={item} onClick={() => setCategory(item)} className={`filter ${category === item ? "active" : ""}`} aria-pressed={category === item}>{item}</button>
-              ))}
-            </div>
-
-            <div className="event-workspace">
-              <div className="event-list">
-                {filteredEvents.map((event) => (
-                  <button
-                    className={`event-card ${selectedEvent?.id === event.id ? "selected" : ""}`}
-                    key={event.id}
-                    onClick={() => setSelectedId(event.id)}
-                    aria-pressed={selectedEvent?.id === event.id}
-                  >
-                    <div className="event-card-top">
-                      <span className="event-category">{event.category}</span>
-                      <span className="sample-label">SAMPLE</span>
-                    </div>
-                    <div className="event-title">{event.title}</div>
-                    <div className="event-desc">{event.summary}</div>
-                    <div className="event-card-bottom">
-                      <span>{event.affectedInstruments.join(" · ")}</span>
-                      <VerificationLabel state={event.verification} />
-                    </div>
-                  </button>
-                ))}
-                {filteredEvents.length === 0 && (
-                  <div className="empty-state">No records match these filters. Try another category, instrument or search term.</div>
-                )}
-              </div>
-
-              <aside className="event-detail" aria-live="polite">
-                {selectedEvent ? (
-                  <>
-                    <div className="detail-header">
-                      <div>
-                        <div className="eyebrow">EVENT RECORD</div>
-                        <h2>{selectedEvent.title}</h2>
-                      </div>
-                      <VerificationLabel state={selectedEvent.verification} />
-                    </div>
-                    <div className="detail-section">
-                      <div className="detail-label">SOURCE & PROVENANCE</div>
-                      <div className="detail-value">{selectedEvent.publisher}</div>
-                      <div className="timestamp-grid">
-                        <div><span>Publisher time</span><strong>Not available</strong></div>
-                        <div><span>Received by MarketPulse</span><strong>Not received</strong></div>
-                      </div>
-                      {selectedEvent.sourceUrl ? (
-                        <a className="source-link" href={selectedEvent.sourceUrl} target="_blank" rel="noreferrer">Open original source <ExternalLink size={12} /></a>
-                      ) : <div className="detail-muted">No original source attached to this sample.</div>}
-                    </div>
-                    <div className="detail-section">
-                      <div className="detail-label">RECORDED FACTS</div>
-                      <ul className="detail-list">{selectedEvent.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
-                    </div>
-                    <div className="detail-section">
-                      <div className="detail-label">INTERPRETATION</div>
-                      <p className="detail-paragraph">{selectedEvent.interpretation}</p>
-                    </div>
-                    <div className="detail-section">
-                      <div className="detail-label">UNCERTAINTY & MISSING EVIDENCE</div>
-                      <ul className="detail-list uncertainty-list">{selectedEvent.uncertainty.map((item) => <li key={item}>{item}</li>)}</ul>
-                    </div>
-                    <div className="detail-instruments">
-                      <span className="detail-label">INSTRUMENTS TO REVIEW</span>
-                      <div className="instrument-chips">{selectedEvent.affectedInstruments.map((symbol) => <span key={symbol}>{symbol}</span>)}</div>
-                    </div>
-                  </>
-                ) : (
-                  <div className="empty-state">Select an event record to inspect its evidence and analysis fields.</div>
-                )}
-              </aside>
-            </div>
-            <div className="sample-notice"><Sparkles size={13} /> These are fictional walkthrough records, not current events. No live source or market data is connected.</div>
-          </section>
+          <LiveEventStream />
 
           <FederalReserveFeedPanel />
 
