@@ -20,7 +20,7 @@ Start as a modular Next.js application. Avoid splitting into independently deplo
 5. Enrich scheduled releases with actual, forecast, previous and revision data when attributable.
 6. Queue AI analysis separately from ingestion.
 7. Render raw event evidence even when the AI provider is unavailable.
-8. The unified `GET /api/events` endpoint combines BLS scheduled releases, published BLS CPI/employment reports, BEA Personal Income and Outlays releases and Federal Reserve announcements, preserving source-specific timestamps and partial-source failure states.
+8. The unified `GET /api/events` endpoint combines BLS scheduled releases, published BLS CPI/employment reports, BEA Personal Income and Outlays releases, FOMC meeting dates, State Department statements and Federal Reserve announcements, preserving source-specific timestamps and partial-source failure states.
 9. A secret-protected `POST /api/ingest` endpoint fetches the same providers server-side and persists normalized events, provenance, append-only source revisions and source-health checks. On-demand Gemini analysis is limited to published official announcements and is cached for six hours.
 10. A GitHub Actions schedule is prepared to call ingestion every 15 minutes after deployment secrets are configured.
 11. Add market snapshots only when a provider, instrument mapping, timestamp and delay characteristics are documented.
