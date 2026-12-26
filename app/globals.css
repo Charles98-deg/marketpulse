@@ -365,3 +365,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 #overview, #event-intelligence, #economic-calendar, #source-monitor, #market-context, #saved-events { scroll-margin-top: 76px; }
 
 .verification-reason { margin:9px 0 0; font-size:9px; line-height:1.55; }
+
+.analysis-not-available { margin-top:12px; padding:11px 12px; border:1px solid #4a402d; border-radius:6px; background:#17140f; color:#c7ae7d; font-size:10px; line-height:1.6; }
