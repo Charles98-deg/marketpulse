@@ -29,7 +29,7 @@ The primary-source layer now includes three BLS monthly economic series, the off
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Lucide icons
-- Supabase/PostgreSQL schema, RLS policies and SSR auth scaffolding (project connection pending)
+- Supabase/PostgreSQL schema, RLS policies, SSR auth, personal watchlists and saved-event features (project connection pending)
 - Server-side AI provider integration (planned; keys must never be exposed to the browser)
 - Vercel deployment (planned)
 
