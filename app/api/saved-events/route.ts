@@ -1,6 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+function privateJson(body: unknown, init?: ResponseInit) {
+  const headers = new Headers(init?.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return privateJson(body, { ...init, headers });
+}
+
 async function getUserClient() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
