@@ -6,6 +6,7 @@ import {
   FileText, LayoutDashboard, Radio, Search, ShieldCheck,
   SlidersHorizontal, Sparkles, Waves, X, Zap,
 } from "lucide-react";
+import { EconomicDataPanel } from "@/components/economic-data-panel";
 import {
   illustrativeEvents,
   searchEvents,
@@ -68,8 +69,8 @@ export default function Home() {
           <span className="brand-beta">BETA</span>
         </div>
         <div className="top-actions">
-          <span className="demo-pill">ILLUSTRATIVE DATA</span>
-          <span><span className="status-dot" />No live feeds</span>
+          <span className="demo-pill">SAMPLE EVENT FEED</span>
+          <span><span className="status-dot" />News feed disconnected</span>
           <Bell size={16} aria-label="Notifications unavailable" />
         </div>
       </header>
@@ -88,7 +89,7 @@ export default function Home() {
           <button className={`nav-item ${activeNav === "Preferences" ? "active" : ""}`} onClick={() => setActiveNav("Preferences")}><SlidersHorizontal size={15} /> Preferences</button>
           <div className="sidebar-note">
             <div className="sidebar-note-title">Early access</div>
-            This build uses clearly labelled illustrative records. No market or news provider is connected.
+            The BLS economic-data connector is separate from the sample event feed. News and market-price providers are not connected.
           </div>
         </aside>
 
@@ -99,7 +100,7 @@ export default function Home() {
               <h1>Event intelligence terminal</h1>
               <p className="subheading">The context behind the move. Evidence first, interpretation second.</p>
             </div>
-            <div className="updated"><Clock3 size={12} /> Source connection: not configured</div>
+            <div className="updated"><Clock3 size={12} /> Economic data: BLS connector</div>
           </div>
 
           <section className="instrument-grid" aria-label="Instrument watchlist">
@@ -111,6 +112,8 @@ export default function Home() {
               </div>
             ))}
           </section>
+
+          <EconomicDataPanel />
 
           <section className="panel">
             <div className="panel-header">
@@ -221,9 +224,8 @@ export default function Home() {
             <section className="panel">
               <div className="panel-header"><div className="panel-title">Source health</div><span className="panel-meta">0 connected</span></div>
               {[
-                ["Bureau of Labor Statistics", "Inflation & employment"],
-                ["Bureau of Economic Analysis", "PCE & GDP"],
-                ["Federal Reserve", "Policy & communications"],
+                ["Bureau of Economic Analysis", "PCE & GDP · connector pending"],
+                ["Federal Reserve", "Policy & communications · connector pending"],
               ].map(([name, detail]) => (
                 <div className="watch-row" key={name}>
                   <div><div className="watch-name">{name}</div><div className="watch-desc">{detail}</div></div>
@@ -244,11 +246,11 @@ export default function Home() {
           </div>
 
           <div className="disclaimer">
-            MarketPulse is an informational research workspace, not financial advice or a trading signal service. All displayed event records are illustrative. No live news, economic releases or prices are currently connected.
+            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream currently contains illustrative records. BLS monthly economic observations are retrieved separately. No live news headlines or market prices are connected.
           </div>
           <footer className="footer">
-            <span>MARKETPULSE · EVENT INTELLIGENCE FOUNDATION</span>
-            <span>Build 0.2.0 · Illustrative records only · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
+            <span>MARKETPULSE · EVENT INTELLIGENCE</span>
+            <span>Build 0.3.0 · BLS data connector · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
           </footer>
         </main>
       </div>
