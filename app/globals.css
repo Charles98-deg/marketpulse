@@ -315,3 +315,20 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 @media (max-width:760px) {
   .analysis-instrument > div { grid-template-columns:1fr; gap:2px; }
 }
+
+.market-reference-panel { margin-top:17px; }
+.market-reference-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:12px; }
+.market-reference-card { min-width:0; overflow:hidden; border:1px solid #27343e; border-radius:7px; background:#0c1116; }
+.market-reference-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border-bottom:1px solid #202a33; }
+.market-reference-heading strong, .market-reference-heading span { display:block; }
+.market-reference-heading strong { color:#e1e8ed; font-size:10px; letter-spacing:.04em; }
+.market-reference-heading span { color:#7f8d99; font-size:9px; margin-top:4px; }
+.market-reference-heading a { display:grid; place-items:center; width:26px; height:26px; color:#9cabb6; border:1px solid #2b3944; border-radius:4px; }
+.market-reference-widget { height:270px; width:100%; }
+.market-reference-widget .tradingview-widget-container__widget { width:100%; height:100%; }
+.market-reference-widget iframe { max-width:100%; }
+.market-reference-disclaimer { padding:10px 14px; border-top:1px solid var(--line); color:#778590; font-size:9px; line-height:1.6; }
+@media (max-width:760px) {
+  .market-reference-grid { grid-template-columns:1fr; padding:10px; }
+  .market-reference-widget { height:280px; }
+}
