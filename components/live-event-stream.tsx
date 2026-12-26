@@ -67,8 +67,17 @@ function SourceHealth({ sources }: { sources: EventSourceStatus[] }) {
       {sources.map((source) => (
         <span className="live-source-item" key={source.id}>
           <span className={source.status === "available" ? "connected-dot" : "error-dot"} />
-          {source.publisher}
+          <span className="live-source-name">{source.publisher}</span>
           <strong>{source.status === "available" ? "Available" : "Unavailable"}</strong>
+          <small>
+            {source.checkedAt
+              ? "Checked " + new Date(source.checkedAt).toLocaleTimeString("en-US", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  timeZone: "UTC",
+                }) + " UTC"
+              : "Check time unavailable"}
+          </small>
         </span>
       ))}
     </div>
