@@ -67,6 +67,7 @@ Open http://localhost:3000.
 - [Database and authentication](docs/DATABASE-AND-AUTH.md)
 - [User workspace and private notes](docs/USER-WORKSPACE.md)
 - [Deployment and live smoke tests](docs/DEPLOYMENT.md)
+- [Market data licensing decision](docs/MARKET-DATA-LICENSING.md)
 
 ## Safety and limitations
 
