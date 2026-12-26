@@ -13,7 +13,7 @@ Prefer official primary sources for scheduled macroeconomic events. Use third-pa
 | Federal Reserve | FOMC statements, minutes and official communications | Primary policy source |
 | Official Treasury sources | Treasury announcements and data | Primary source where relevant |
 
-Specific endpoints, formats, update frequency and permitted reuse must be checked and documented before enabling an adapter.
+
 
 ## Required provenance fields
 
@@ -39,3 +39,25 @@ Never claim a universal real-time feed. Do not treat multiple syndicated copies 
 ## Market data
 
 Market quotes, yields, DXY and volatility measures require a separate provider review. Record provider, instrument mapping, exchange/venue where applicable, timestamp, timezone and delay/entitlement limitations. TradingView widgets may be useful for display but do not automatically grant access to underlying data for server-side analysis.
+
+## Active adapter: BLS Public Data API
+
+MarketPulse currently has a server-side adapter for three monthly BLS series:
+
+| Series ID | Measure | Unit / adjustment |
+|---|---|---|
+| `CUSR0000SA0` | CPI-U, all items, U.S. city average | Index, seasonally adjusted |
+| `LNS14000000` | Civilian unemployment rate | Percent, seasonally adjusted |
+| `CES0000000001` | Total nonfarm employment | Thousands of employees, seasonally adjusted |
+
+- Official API documentation: https://www.bls.gov/developers/
+- Endpoint: `https://api.bls.gov/publicAPI/v1/timeseries/data/` without a registration key; v2 is selected when `BLS_REGISTRATION_KEY` is configured.
+- The adapter requests a bounded two-year window in one batch and normalizes monthly observations.
+- `GET /api/economic-data` serves the data to the browser; the upstream request remains server-side.
+- The configured cache target is one hour. This is a data retrieval interval, not a promise that the source publishes new observations hourly.
+- BLS v1 unregistered access is limited to 25 queries per day; registered v2 access has higher published limits. Keep the adapter batched and cached.
+- BLS publishes monthly statistical observations, not streaming market prices. The UI must describe them as latest published observations.
+- Publisher publication time is not returned as an event timestamp in this normalized series response. MarketPulse therefore displays its own retrieval/check time separately and does not invent a publication timestamp.
+- BLS observations may be revised. The current adapter exposes the latest returned series values; revision history and original release documents remain future work.
+
+The connector reports an unavailable state when the request fails or the response is malformed. It does not substitute illustrative values.
