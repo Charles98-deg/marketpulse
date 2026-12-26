@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
   FileText, LayoutDashboard, ShieldCheck, Waves, Zap,
@@ -20,6 +21,8 @@ const instruments = [
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
+  const searchParams = useSearchParams();
+  const accountDeleted = searchParams.get("accountDeleted") === "1";
 
   const navItems = [
     { label: "Overview", href: "#overview", icon: LayoutDashboard },
@@ -64,7 +67,12 @@ export default function Home() {
         </aside>
 
         <main className="main">
-          <div className="page-heading" id="overview">
+          {accountDeleted && (
+          <div className="account-deleted-banner" role="status">
+            Your account and personal workspace data have been deleted.
+          </div>
+        )}
+        <div className="page-heading" id="overview">
             <div>
               <div className="eyebrow">MARKET INTELLIGENCE / {activeNav.toUpperCase()}</div>
               <h1>Event intelligence terminal</h1>
