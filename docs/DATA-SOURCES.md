@@ -174,3 +174,12 @@ MarketPulse does not rehost, extract or redistribute these streams. Access, auth
 - Connector: `lib/sources/ofac-recent-actions.ts`
 - The adapter reads the public official index and retains the latest action headline, release date, category and original OFAC notice URL.
 - The index listing does not include the full notice text. Such records are explicitly marked as headline-only and AI analysis is disabled until the full notice is retrieved. The headline/date publication is verified; the underlying designation details are not inferred.
+
+## U.S. Treasury daily par yield curve
+
+- Official data page: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView
+- Official XML/CSV feed documentation: https://home.treasury.gov/treasury-daily-interest-rate-xml-feed
+- Connector: `lib/sources/treasury-yields.ts`
+- MarketPulse reads the 2-year, 5-year, 10-year and 30-year par yields and computes the change in basis points versus the previous published Treasury observation.
+- The Treasury states that the curve is based on closing market bid prices and indicative quotations obtained at approximately 3:30 PM each business day. This is daily macro context, not an intraday quote and not proof of a reaction to a specific event.
+- The widget displays the observation's effective date and the source check time separately.
