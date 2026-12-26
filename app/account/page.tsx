@@ -18,10 +18,11 @@ export default async function AccountPage() {
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const userId = typeof data.claims?.sub === "string" ? data.claims.sub : null;
+  const claims = data?.claims;
+  const userId = typeof claims?.sub === "string" ? claims.sub : null;
   if (!userId) redirect("/sign-in");
 
-  const email = typeof data.claims?.email === "string" ? data.claims.email : "Signed-in account";
+  const email = typeof claims?.email === "string" ? claims.email : "Signed-in account";
 
   const { data: profile } = await supabase
     .from("user_profiles")
