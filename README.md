@@ -66,6 +66,7 @@ Open http://localhost:3000.
 - [Testing strategy](docs/TESTING-STRATEGY.md)
 - [Database and authentication](docs/DATABASE-AND-AUTH.md)
 - [User workspace and private notes](docs/USER-WORKSPACE.md)
+- [Deployment and live smoke tests](docs/DEPLOYMENT.md)
 
 ## Safety and limitations
 
