@@ -131,7 +131,7 @@ export function BeaPcePanel() {
             <a href={state.dataset.source.sourceUrl} target="_blank" rel="noreferrer">Official PCE data ↗</a>
           </div>
           <div className="economic-caveat">
-            Index levels are not monthly or annual inflation rates. The release's published percent changes and consensus comparison will be added as a separate, source-attributed measure.
+            Index levels are not monthly or annual inflation rates. The release&apos;s published percent changes and consensus comparison will be added as a separate, source-attributed measure.
           </div>
         </>
       )}
