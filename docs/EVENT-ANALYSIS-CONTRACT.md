@@ -46,3 +46,7 @@ The first AI analysis path is implemented for published Federal Reserve monetary
 - Successful analyses are upserted idempotently into `ai_analyses` when Supabase service-role configuration and the source event row are available. The public history endpoint reads only `visibility=public` rows with no user owner. If persistence is unavailable, the analysis remains usable and the UI states that it was not saved.
 
 This implementation is an interpretation aid, not a source-verification engine or a calibrated prediction model.
+
+## OFAC headline-only records
+
+The OFAC index provides only a headline and date. If a user requests analysis, the server retrieves the linked official notice on demand. The AI context contains the first introductory paragraphs, section headings and titles of related State Department releases. Individual names, dates of birth, passport numbers, addresses and other SDN-list personal identifiers are deliberately excluded from the model input. If the official notice cannot be retrieved, the API returns insufficient evidence and does not generate analysis.
