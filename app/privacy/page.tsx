@@ -39,7 +39,7 @@ export default function PrivacyPage() {
       <p>We do not sell private workspace content. Account data and private notes are retained while the account is active and for the period needed to provide, secure or resolve issues with the service. Operational logs may be retained separately for security and reliability. Complete retention periods must be set by the operator before launch.</p>
 
       <h2>7. Your choices</h2>
-      <p>You can remove saved events and private notes from the workspace. To request account-data access or account deletion, contact [Privacy contact email]. The operator must establish a verified account-deletion process before public launch.</p>
+      <p>You can remove saved events and private notes from the workspace. Signed-in users can permanently delete their account and associated personal workspace data from the Account page. To request account-data access or raise a privacy concern, contact [Privacy contact email].</p>
 
       <h2>8. International processing and security</h2>
       <p>Service providers may process information in countries other than your own. Database access controls and server-side secret handling are used to reduce risk, but no online service can guarantee absolute security.</p>
