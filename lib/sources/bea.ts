@@ -103,17 +103,14 @@ export function parseBeaPceResponse(payload: unknown): BeaPceSeries[] {
 
   return BEA_PCE_SOURCE.series.map((definition): BeaPceSeries => {
     const observations = rawData
+      .filter((item) => isRecord(item) && String(item.LineNumber ?? "") === definition.lineNumber)
       .map(normalizeBeaObservation)
       .filter((item): item is BeaPceObservation => item !== null)
-      .filter((item) => {
-        const raw = rawData.find((candidate) =>
-          isRecord(candidate) &&
-          String(candidate.LineNumber ?? "") === definition.lineNumber &&
-          candidate.TimePeriod === item.period,
-        );
-        return Boolean(raw);
-      })
-      .sort((a, b) => a.year - b.year || a.period.localeCompare(b.period));
+      .sort((a, b) => {
+        const aMonth = Number(a.period.split("M")[1]);
+        const bMonth = Number(b.period.split("M")[1]);
+        return a.year - b.year || aMonth - bMonth;
+      });
 
     return {
       ...definition,
