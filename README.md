@@ -22,15 +22,23 @@ The first milestone is a functional event-intelligence workspace with:
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
-The primary-source layer includes three BLS monthly economic series, the official BLS upcoming release calendar, the Federal Reserve's monetary-policy RSS feed and an implemented BEA headline/core PCE adapter (BEA API key still required). The unified event stream combines published BLS CPI and Employment Situation releases, BEA Personal Income and Outlays releases, official State Department foreign-policy statements, upcoming BLS and FOMC calendar entries, official State Department foreign-policy statements, and Federal Reserve announcements. No broad multi-publisher breaking-news feed or programmatic market-price provider is connected; TradingView embeds display OANDA reference charts only.
+The primary-source layer combines:
+- BLS upcoming release calendar and official CPI and Employment Situation Atom feeds.
+- BEA Personal Income and Outlays RSS releases, plus a headline/core PCE price-index API adapter (BEA API key required for the price-index series).
+- Federal Reserve monetary-policy announcements and the official FOMC meeting calendar. Future meeting dates are labelled tentative and date-only where the publisher supplies no time.
+- U.S. State Department press releases. Publication is verified; underlying claims are not automatically treated as independently corroborated.
+- OFAC Recent Actions headlines. OFAC retired its RSS feed, so MarketPulse reads the public official index. The full notice is not yet retrieved and AI analysis is disabled for headline-only records.
 
+The market-context layer includes official daily U.S. Treasury par yields (2Y, 5Y, 10Y and 30Y) and display-only TradingView embeds for OANDA NAS100, US30, US500 and XAUUSD references. The embedded quotes are not extracted or used as AI market confirmation. There is no licensed programmatic intraday quote feed or broad commercial news wire connected.
+
+The media desk links to official Bloomberg Television, Bloomberg Radio and CNBC live players. MarketPulse does not rehost those streams or claim to provide an institutional squawk service.
 ## Technology
 
 - Next.js App Router + TypeScript
 - Tailwind CSS
 - Lucide icons
-- Supabase/PostgreSQL schema, RLS policies, SSR auth, personal watchlists and saved-event features (project connection pending)
-- Server-side AI provider integration (planned; keys must never be exposed to the browser)
+- Supabase/PostgreSQL schema, RLS policies, SSR auth, personal watchlists, saved events and private research notes (project connection pending)
+- Server-side Gemini event interpretation with source-verification constraints and optional persistent analysis history (API key required)
 - Vercel deployment (planned)
 
 ## Local development
@@ -46,7 +54,7 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 4 — Primary-source event stream and account foundation.** The terminal combines official BLS scheduled releases and Federal Reserve monetary-policy announcements. It also retrieves BLS monthly CPI, unemployment and employment observations. Supabase SSR clients, an email/password auth flow, an initial PostgreSQL migration and row-level security policies are prepared. The Supabase project is not yet connected, so database execution and sign-in are not yet operational. A server-side Gemini interpretation path is implemented for published Federal Reserve announcements (API key required); it is constrained to conditional instrument channels and never invents market confirmation. Broad headline ingestion and programmatic market-data integration remain under development. Display-only TradingView embeds provide OANDA reference charts without exposing quote data to the analysis pipeline. The market context panel includes official daily U.S. Treasury yields, clearly separated from intraday market quotes. The terminal also links to official Bloomberg Television, Bloomberg Radio and CNBC live players without rehosting their streams. BLS observations are not intraday market data.
+**Phase 5 — Multi-source event intelligence and personal workspace.** The repository now contains source adapters for BLS scheduled and published releases, BEA Personal Income and Outlays, the FOMC calendar, Federal Reserve announcements, State Department press releases and OFAC Recent Actions. It includes date-precision handling, verification explanations, upcoming/published filters, source check timestamps, on-demand Gemini analysis, idempotent analysis persistence, private event research notes, watchlists and saved events. The market desk shows daily Treasury yields and display-only TradingView references; it does not claim intraday market confirmation. CI runs dependency audit, type-check, lint, tests and production build. The Supabase project and provider credentials are not connected, so account persistence, scheduled ingestion and Gemini analysis require configuration before live operation. The app has not been deployed.
 
 ## Documentation
 
@@ -57,6 +65,7 @@ Open http://localhost:3000.
 - [Event analysis contract](docs/EVENT-ANALYSIS-CONTRACT.md)
 - [Testing strategy](docs/TESTING-STRATEGY.md)
 - [Database and authentication](docs/DATABASE-AND-AUTH.md)
+- [User workspace and private notes](docs/USER-WORKSPACE.md)
 
 ## Safety and limitations
 
