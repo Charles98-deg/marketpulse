@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { WatchlistEditor } from "./watchlist-editor";
+import { SavedEventsPanel } from "./saved-events";
 
 async function signOut() {
   "use server";
@@ -54,6 +55,7 @@ export default async function AccountPage() {
         </div>
 
         <WatchlistEditor />
+        <SavedEventsPanel />
 
         <div className="account-back-link"><Link href="/">← Back to MarketPulse terminal</Link></div>
       </div>
