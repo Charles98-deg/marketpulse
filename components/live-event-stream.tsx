@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { EventResearchNote } from "@/components/event-research-note";
 import {
   AlertTriangle, Bookmark, BookmarkCheck, ExternalLink, RefreshCw, Search, Sparkles, X,
 } from "lucide-react";
