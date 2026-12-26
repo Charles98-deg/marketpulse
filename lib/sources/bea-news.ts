@@ -22,6 +22,8 @@ export type BeaPceNewsAnnouncement = {
   pceSpendingPercentChange: string | null;
   pceSpendingAmountBillions: string | null;
   nextReleaseDate: string | null;
+  unitsOfMeasure: string | null;
+  changeUnit: string | null;
   affectedInstruments: string[];
 };
 
@@ -138,6 +140,8 @@ export function parseBeaPceNewsFeed(xml: string): BeaPceNewsAnnouncement[] {
       pceSpendingPercentChange: extractSupplemental(item, "Personal Consumption Expenditures", "percentChange"),
       pceSpendingAmountBillions: extractSupplemental(item, "Personal Consumption Expenditures", "rateChange"),
       nextReleaseDate,
+      unitsOfMeasure: extractTag(item, "unitsOfMeasure") || null,
+      changeUnit: extractTag(item, "changeUnit") || null,
       affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
     }];
   });
