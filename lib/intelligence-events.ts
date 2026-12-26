@@ -20,6 +20,8 @@ export type IntelligenceEvent = {
   facts: string[];
   interpretation: string;
   uncertainty: string[];
+  analysisEligible?: boolean;
+  analysisUnavailableReason?: string;
   sourceUrl: string;
   isIllustrative: false;
 };
