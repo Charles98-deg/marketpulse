@@ -113,7 +113,7 @@ function classifyRelease(title: string): ScheduledRelease["category"] {
 
 function instrumentsForCategory(category: ScheduledRelease["category"]): string[] {
   if (category === "Inflation") return ["NAS100", "US30", "US500", "XAUUSD"];
-  if (category === "Employment") return ["NAS100", "US30", "US500"];
+  if (category === "Employment") return ["NAS100", "US30", "US500", "XAUUSD"];
   return [];
 }
 
