@@ -3,6 +3,7 @@ import { fetchBlsCalendar } from "../lib/sources/bls-calendar";
 import { fetchBlsNewsFeeds } from "../lib/sources/bls-news";
 import { fetchBeaPceNewsFeed } from "../lib/sources/bea-news";
 import { fetchFomcCalendar } from "../lib/sources/fomc-calendar";
+import { fetchStateDepartmentFeed } from "../lib/sources/state-department";
 import { fetchFederalReserveFeed } from "../lib/sources/federal-reserve";
 import { assemblePrimarySourceFeed } from "../lib/intelligence/assemble-feed";
 
@@ -10,6 +11,7 @@ vi.mock("../lib/sources/bls-calendar", () => ({ fetchBlsCalendar: vi.fn() }));
 vi.mock("../lib/sources/bls-news", () => ({ fetchBlsNewsFeeds: vi.fn() }));
 vi.mock("../lib/sources/bea-news", () => ({ fetchBeaPceNewsFeed: vi.fn() }));
 vi.mock("../lib/sources/fomc-calendar", () => ({ fetchFomcCalendar: vi.fn() }));
+vi.mock("../lib/sources/state-department", () => ({ fetchStateDepartmentFeed: vi.fn() }));
 vi.mock("../lib/sources/federal-reserve", () => ({ fetchFederalReserveFeed: vi.fn() }));
 
 const checkedAt = "2026-12-26T14:00:00.000Z";
@@ -101,6 +103,27 @@ describe("primary-source event assembly", () => {
         isIllustrative: false,
       }],
     });
+    vi.mocked(fetchStateDepartmentFeed).mockResolvedValue({
+      source: {
+        id: "state-department-press-rss",
+        publisher: "U.S. Department of State",
+        status: "available",
+        checkedAt,
+      },
+      releases: [{
+        id: "state-security-statement",
+        sourceId: "state-department-press-rss",
+        sourceRecordId: "state-preview-123",
+        title: "Statement on regional security cooperation",
+        summary: "The Secretary discussed regional security and diplomatic cooperation.",
+        publisher: "U.S. Department of State — Office of the Spokesperson",
+        documentType: "Media Note",
+        location: "Washington, DC",
+        publishedAt: "2026-12-24T16:40:39.000Z",
+        sourceUrl: "https://www.state.gov/releases/office-of-the-spokesman/2026/12/security-cooperation/",
+        affectedInstruments: ["NAS100", "US30", "US500", "XAUUSD"],
+      }],
+    });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
       announcements: [{
@@ -122,11 +145,12 @@ describe("primary-source event assembly", () => {
 
     expect(result.unavailable).toBe(false);
     expect(result.feed.partial).toBe(false);
-    expect(result.feed.events).toHaveLength(5);
+    expect(result.feed.events).toHaveLength(6);
     expect(result.feed.events.map((event) => event.sourceType)).toContain("official_schedule");
     expect(result.feed.events.some((event) => event.sourceId === "bea-personal-income-rss")).toBe(true);
     expect(result.feed.events.some((event) => event.eventTimePrecision === "date_only")).toBe(true);
-    expect(result.feed.sources).toHaveLength(6);
+    expect(result.feed.events.some((event) => event.category === "Geopolitics")).toBe(true);
+    expect(result.feed.sources).toHaveLength(7);
   });
 
   it("keeps available source events when one provider fails", async () => {
@@ -147,6 +171,15 @@ describe("primary-source event assembly", () => {
         checkedAt,
       },
       meetings: [],
+    });
+    vi.mocked(fetchStateDepartmentFeed).mockResolvedValue({
+      source: {
+        id: "state-department-press-rss",
+        publisher: "U.S. Department of State",
+        status: "available",
+        checkedAt,
+      },
+      releases: [],
     });
     vi.mocked(fetchFederalReserveFeed).mockResolvedValue({
       source: { id: "federal-reserve-monetary-policy-rss", publisher: "Federal Reserve", feedUrl: "https://www.federalreserve.gov/feeds/press_monetary.xml", checkedAt, cacheSeconds: 900, status: "connected" },
