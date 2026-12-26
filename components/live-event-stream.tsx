@@ -82,22 +82,38 @@ function VerificationLabel({ event }: { event: IntelligenceEvent }) {
 function SourceHealth({ sources }: { sources: EventSourceStatus[] }) {
   return (
     <div id="source-monitor" className="live-source-strip" aria-label="Primary source connection status">
-      {sources.map((source) => (
-        <span className="live-source-item" key={source.id}>
-          <span className={source.status === "available" ? "connected-dot" : "error-dot"} />
-          <span className="live-source-name">{source.publisher}</span>
-          <strong className={source.status === "available" ? "source-status-available" : "source-status-unavailable"}>{source.status === "available" ? "Available" : "Unavailable"}</strong>
-          <small>
-            {source.checkedAt
-              ? "Checked " + new Date(source.checkedAt).toLocaleTimeString("en-US", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: "UTC",
-                }) + " UTC"
-              : "Check time unavailable"}
-          </small>
-        </span>
-      ))}
+      {sources.map((source) => {
+        const checkedAt = source.checkedAt ? new Date(source.checkedAt) : null;
+        const ageMinutes = checkedAt && Number.isFinite(checkedAt.getTime())
+          ? Math.max(0, (Date.now() - checkedAt.getTime()) / 60_000)
+          : null;
+        const checkFreshness = ageMinutes === null
+          ? "Unknown check age"
+          : ageMinutes <= 20
+            ? "Fresh check"
+            : ageMinutes <= 60
+              ? "Delayed check"
+              : "Stale check";
+
+        return (
+          <span className="live-source-item" key={source.id}>
+            <span className={source.status !== "available" ? "error-dot" : ageMinutes !== null && ageMinutes <= 20 ? "connected-dot" : "warning-dot"} />
+            <span className="live-source-name">{source.publisher}</span>
+            <strong className={source.status === "available" ? "source-status-available" : "source-status-unavailable"}>
+              {source.status === "available" ? "Connected" : "Unavailable"}
+            </strong>
+            <small>
+              {checkedAt
+                ? "Checked " + checkedAt.toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    timeZone: "UTC",
+                  }) + " UTC · " + checkFreshness
+                : "Check time unavailable"}
+            </small>
+          </span>
+        );
+      })}
     </div>
   );
 }
