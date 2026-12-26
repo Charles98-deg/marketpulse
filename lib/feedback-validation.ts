@@ -22,6 +22,7 @@ export function validateFeedback(value: unknown): ValidFeedbackInput | null {
   const input = value as Record<string, unknown>;
   const category = input.category;
   const message = typeof input.message === "string" ? input.message.trim() : "";
+  if (input.eventId !== undefined && input.eventId !== null && typeof input.eventId !== "string") return null;
   const eventId = typeof input.eventId === "string" ? input.eventId.trim() : "";
   const rating = input.rating === null || input.rating === undefined ? null : input.rating;
 
