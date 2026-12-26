@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
-  FileText, LayoutDashboard, ShieldCheck, Waves, Zap,
+  FileText, LayoutDashboard, MessageSquareText, ShieldCheck, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { BeaPcePanel } from "@/components/bea-pce-panel";
@@ -60,6 +60,7 @@ export default function Home() {
           ))}
           <div className="side-label">TOOLS</div>
           <a className="nav-item" href="#research-notes"><BookOpen size={15} /> Research notes</a>
+          <a className="nav-item" href="#beta-feedback"><MessageSquareText size={15} /> Feedback</a>
           <a className="nav-item" href="/account#saved-events"><FileText size={15} /> Saved events</a>
           <a className="nav-item" href="/account">Account & watchlist</a>
           <div className="sidebar-note">
