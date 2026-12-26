@@ -258,10 +258,16 @@ export async function fetchOfacNoticeDetails(sourceUrl: string): Promise<OfacNot
 
   const response = await fetch(safeUrl, {
     headers: { Accept: "text/html,application/xhtml+xml" },
+    redirect: "error",
     signal: AbortSignal.timeout(12_000),
   });
   if (!response.ok) {
     throw new Error("OFAC notice request failed with HTTP " + response.status + ".");
+  }
+
+  const contentLength = Number(response.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > 2_000_000) {
+    throw new Error("OFAC notice response exceeds the permitted size.");
   }
 
   const html = await response.text();
