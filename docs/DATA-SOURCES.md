@@ -74,3 +74,15 @@ MarketPulse also consumes the BLS-published iCalendar feed:
 - The calendar contains scheduled publication events, not surprise headlines or actual release values.
 - Event titles and scheduled times are attributed to BLS. The general BLS schedule is linked because the calendar record does not provide an individual release URL.
 - A calendar outage is shown as unavailable; no example dates are substituted.
+
+## Active adapter: Federal Reserve monetary-policy RSS
+
+- Feed: https://www.federalreserve.gov/feeds/press_monetary.xml
+- Feed directory: https://www.federalreserve.gov/feeds/feeds.htm
+- Endpoint: `GET /api/federal-reserve/announcements`
+- Coverage: official monetary-policy press releases, FOMC statements, minutes and related notices included in the Board's monetary-policy RSS feed.
+- Refresh/cache target: 15 minutes.
+- RSS `pubDate` is preserved as the publisher timestamp; MarketPulse records a separate receipt timestamp.
+- Article links are accepted only when they use HTTPS and the `federalreserve.gov` host or a subdomain.
+- An item is labelled official-source confirmed only because it appears in the Board's own RSS feed. This does not verify external claims or prove market impact.
+- The feed is a bounded publisher feed, not a comprehensive breaking-news service and not a low-latency institutional squawk.
