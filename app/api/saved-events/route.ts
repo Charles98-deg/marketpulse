@@ -20,7 +20,7 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("saved_events")
-    .select("event_id,created_at")
+    .select("event_id,created_at,events(id,title,category,publisher,source_url,published_at,event_at)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -32,6 +32,10 @@ export async function GET() {
     enabled: true,
     eventIds: (data ?? []).map((item) => item.event_id),
     savedCount: data?.length ?? 0,
+    savedEvents: (data ?? []).map((item) => ({
+      ...item.events,
+      createdAt: item.created_at,
+    })).filter((item) => item.id),
   });
 }
 
