@@ -341,3 +341,16 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .live-source-item small { color:#6f7e89; font-size:8px; white-space:nowrap; }
 .live-source-item .source-status-available { color:#72d5a4; }
 .live-source-item .source-status-unavailable { color:var(--red); }
+
+.live-media-panel { margin-top:17px; }
+.live-media-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; }
+.live-media-source { display:flex; align-items:flex-start; gap:10px; padding:14px; border-right:1px solid var(--line); min-width:0; }
+.live-media-source:last-child { border-right:0; }
+.live-media-icon { display:grid; place-items:center; width:30px; height:30px; border:1px solid #2b3a45; border-radius:6px; background:#131c23; color:#9abbd0; flex:none; }
+.live-media-copy { flex:1; min-width:0; }
+.live-media-name { color:#e0e8ed; font-size:10px; font-weight:650; }
+.live-media-type { color:#a5c3d5; font-size:9px; margin-top:4px; }
+.live-media-copy p { color:#7e8d98; font-size:9px; line-height:1.55; margin:7px 0 0; }
+.live-media-source > a { display:grid; place-items:center; width:26px; height:26px; border:1px solid #2b3944; border-radius:4px; color:#9aabb6; flex:none; }
+.live-media-disclaimer { padding:10px 14px; border-top:1px solid var(--line); color:#74828d; font-size:9px; line-height:1.6; }
+@media (max-width:900px) { .live-media-list { grid-template-columns:1fr; } .live-media-source { border-right:0; border-bottom:1px solid var(--line); } .live-media-source:last-child { border-bottom:0; } }
