@@ -109,7 +109,7 @@ export function parseStateDepartmentFeed(xml: string): StateDepartmentRelease[] 
       sourceRecordId,
       title,
       summary,
-      publisher: creator,
+      publisher: "U.S. Department of State — " + creator,
       documentType,
       location,
       publishedAt: publishedDate.toISOString(),
