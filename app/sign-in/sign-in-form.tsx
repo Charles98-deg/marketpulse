@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = { configured: boolean };
@@ -53,7 +54,7 @@ export function SignInForm({ configured }: Props) {
 
   return (
     <main className="auth-page">
-      <a className="auth-brand" href="/">marketpulse <span>BETA</span></a>
+      <Link className="auth-brand" href="/">marketpulse <span>BETA</span></Link>
       <section className="auth-card">
         <div className="eyebrow">MARKETPULSE ACCOUNT</div>
         <h1>{mode === "sign-in" ? "Welcome back" : "Create your account"}</h1>
