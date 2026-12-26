@@ -41,6 +41,22 @@ create index if not exists events_event_at_idx on public.events (event_at desc n
 create index if not exists events_published_at_idx on public.events (published_at desc nulls last);
 create index if not exists events_category_idx on public.events (category, state);
 
+-- Every distinct source revision is retained, even as the events table
+-- exposes the latest normalized state for fast reads.
+create table if not exists public.event_revisions (
+  id uuid primary key default gen_random_uuid(),
+  event_id text not null references public.events(id) on delete cascade,
+  source_id text not null references public.sources(id) on delete restrict,
+  source_record_id text not null,
+  revision_hash text not null,
+  payload jsonb not null,
+  received_at timestamptz not null default now(),
+  unique (source_id, source_record_id, revision_hash)
+);
+
+create index if not exists event_revisions_event_received_idx
+  on public.event_revisions (event_id, received_at desc);
+
 create table if not exists public.event_sources (
   id uuid primary key default gen_random_uuid(),
   event_id text not null references public.events(id) on delete cascade,
@@ -224,6 +240,7 @@ for each row execute procedure public.handle_new_user();
 alter table public.sources enable row level security;
 alter table public.events enable row level security;
 alter table public.event_sources enable row level security;
+alter table public.event_revisions enable row level security;
 alter table public.economic_series_observations enable row level security;
 alter table public.market_snapshots enable row level security;
 alter table public.ai_analyses enable row level security;
@@ -241,6 +258,10 @@ for select to anon, authenticated using (true);
 
 drop policy if exists "Public can read events" on public.events;
 create policy "Public can read events" on public.events
+for select to anon, authenticated using (true);
+
+drop policy if exists "Public can read event revisions" on public.event_revisions;
+create policy "Public can read event revisions" on public.event_revisions
 for select to anon, authenticated using (true);
 
 drop policy if exists "Public can read event sources" on public.event_sources;
@@ -313,6 +334,7 @@ grant select on
   public.sources,
   public.events,
   public.event_sources,
+  public.event_revisions,
   public.economic_series_observations,
   public.market_snapshots,
   public.ai_analyses,
