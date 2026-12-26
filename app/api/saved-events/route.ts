@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 async function getUserClient() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  const userId = typeof data.claims?.sub === "string" ? data.claims.sub : null;
+  const userId = typeof data?.claims?.sub === "string" ? data.claims.sub : null;
   return { supabase, userId };
 }
 
@@ -32,10 +32,12 @@ export async function GET() {
     enabled: true,
     eventIds: (data ?? []).map((item) => item.event_id),
     savedCount: data?.length ?? 0,
-    savedEvents: (data ?? []).map((item) => ({
-      ...item.events,
-      createdAt: item.created_at,
-    })).filter((item) => item.id),
+    savedEvents: (data ?? []).flatMap((item) =>
+      (item.events ?? []).map((event) => ({
+        ...event,
+        createdAt: item.created_at,
+      })),
+    ),
   });
 }
 
