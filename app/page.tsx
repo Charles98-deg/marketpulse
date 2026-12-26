@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Activity, Bell, CalendarDays, Clock3, ExternalLink,
+  Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
   FileText, LayoutDashboard, ShieldCheck, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
@@ -53,6 +53,7 @@ export default function Home() {
             </a>
           ))}
           <div className="side-label">TOOLS</div>
+          <a className="nav-item" href="#research-notes"><BookOpen size={15} /> Research notes</a>
           <a className="nav-item" href="/account#saved-events"><FileText size={15} /> Saved events</a>
           <a className="nav-item" href="/account">Account & watchlist</a>
           <div className="sidebar-note">
