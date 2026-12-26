@@ -69,7 +69,7 @@ MarketPulse also consumes the BLS-published iCalendar feed:
 - Feed: https://www.bls.gov/schedule/news_release/bls.ics
 - Human-readable schedule: https://www.bls.gov/schedule/
 - Endpoint: `GET /api/economic-calendar`
-- Refresh/cache target: six hours.
+- Refresh/cache target: 15 minutes when assembled into the unified event feed.
 - The feed's `TZID=US-Eastern` values are converted to UTC on the server; the browser renders the resulting timestamp in the viewer's local timezone.
 - The calendar contains scheduled publication events, not surprise headlines or actual release values.
 - Event titles and scheduled times are attributed to BLS. The general BLS schedule is linked because the calendar record does not provide an individual release URL.
