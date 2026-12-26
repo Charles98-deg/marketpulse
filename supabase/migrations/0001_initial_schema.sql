@@ -354,7 +354,8 @@ values
   ('bls-cpi-atom', 'U.S. Bureau of Labor Statistics — Consumer Price Index', 'rss', 'https://www.bls.gov/feed/cpi.rss', 'Official published CPI news releases.'),
   ('bls-employment-atom', 'U.S. Bureau of Labor Statistics — Employment Situation', 'rss', 'https://www.bls.gov/feed/empsit.rss', 'Official published employment situation releases.'),
   ('federal-reserve-monetary-policy-rss', 'Board of Governors of the Federal Reserve System', 'rss', 'https://www.federalreserve.gov/feeds/press_monetary.xml', 'Official monetary-policy press releases and FOMC communications.'),
-  ('bea-api', 'U.S. Bureau of Economic Analysis', 'economic_api', 'https://apps.bea.gov/api/', 'PCE, GDP and national income data. Connector pending API key.')
+  ('bea-api', 'U.S. Bureau of Economic Analysis', 'economic_api', 'https://apps.bea.gov/api/', 'PCE, GDP and national income data. Connector pending API key.'),
+  ('bea-personal-income-rss', 'U.S. Bureau of Economic Analysis — Personal Income and Outlays', 'rss', 'https://apps.bea.gov/rss/rss.xml', 'Official Personal Income and Outlays releases including PCE spending and income data.')
 on conflict (id) do update set
   publisher = excluded.publisher,
   source_type = excluded.source_type,
