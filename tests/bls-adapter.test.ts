@@ -67,7 +67,7 @@ describe("BLS economic data adapter", () => {
     const [url, options] = fetchMock.mock.calls[0];
     expect(url).toContain("/v1/timeseries/data/");
     expect(options?.method).toBe("POST");
-    expect(options?.cache).toBe("force-cache");
+    expect(options?.cache).toBeUndefined();
     expect(JSON.parse(String(options?.body)).seriesid).toEqual([
       "CUSR0000SA0",
       "LNS14000000",
