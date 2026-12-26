@@ -17,6 +17,7 @@
 
 - BLS series adapter: success response, configured series, monthly-period selection, optional registered API v2 selection, missing series, unsuccessful API status and HTTP failures.
 - BLS iCalendar parser: future-event filtering, ordering, Eastern-to-UTC conversion, folded lines and invalid dates.
+- Federal Reserve RSS parser: CDATA/entity decoding, publication and receipt timestamps, source-host validation and malformed-feed rejection.
 - External responses are parsed through runtime guards; fixtures are deterministic and do not require network access.
 
 ## Data quality tests
