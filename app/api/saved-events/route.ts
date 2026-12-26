@@ -9,9 +9,13 @@ async function getUserClient() {
 }
 
 export async function GET() {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+    return NextResponse.json({ enabled: false, eventIds: [] }, { status: 503 });
+  }
+
   const { supabase, userId } = await getUserClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to access saved events." }, { status: 401 });
+    return NextResponse.json({ enabled: true, error: "Sign in to access saved events." }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -25,6 +29,7 @@ export async function GET() {
   }
 
   return NextResponse.json({
+    enabled: true,
     eventIds: (data ?? []).map((item) => item.event_id),
     savedCount: data?.length ?? 0,
   });
