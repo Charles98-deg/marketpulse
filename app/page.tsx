@@ -6,6 +6,7 @@ import {
   FileText, LayoutDashboard, Radio, ShieldCheck, SlidersHorizontal, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
+import { BeaPcePanel } from "@/components/bea-pce-panel";
 import { LiveEventStream } from "@/components/live-event-stream";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
@@ -80,6 +81,8 @@ export default function Home() {
           </section>
 
           <EconomicDataPanel />
+
+          <BeaPcePanel />
 
           <LiveEventStream />
 
