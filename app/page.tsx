@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { ReleaseCalendarPanel } from "@/components/release-calendar-panel";
+import { FederalReserveFeedPanel } from "@/components/federal-reserve-feed-panel";
 import {
   illustrativeEvents,
   searchEvents,
@@ -71,7 +72,7 @@ export default function Home() {
         </div>
         <div className="top-actions">
           <span className="demo-pill">SAMPLE EVENT FEED</span>
-          <span><span className="status-dot" />News feed disconnected</span>
+          <span><span className="status-dot" />Broad news feed disconnected</span>
           <Bell size={16} aria-label="Notifications unavailable" />
         </div>
       </header>
@@ -90,7 +91,7 @@ export default function Home() {
           <button className={`nav-item ${activeNav === "Preferences" ? "active" : ""}`} onClick={() => setActiveNav("Preferences")}><SlidersHorizontal size={15} /> Preferences</button>
           <div className="sidebar-note">
             <div className="sidebar-note-title">Early access</div>
-            The BLS economic-data connector is separate from the sample event feed. News and market-price providers are not connected.
+            BLS economic data and official Federal Reserve policy updates are connected separately. Broader news and market-price providers are not connected.
           </div>
         </aside>
 
@@ -221,14 +222,15 @@ export default function Home() {
             <div className="sample-notice"><Sparkles size={13} /> These are fictional walkthrough records, not current events. No live source or market data is connected.</div>
           </section>
 
+          <FederalReserveFeedPanel />
+
           <ReleaseCalendarPanel />
 
           <div className="lower-grid">
             <section className="panel">
-              <div className="panel-header"><div className="panel-title">Other source connections</div><span className="panel-meta">2 pending</span></div>
+              <div className="panel-header"><div className="panel-title">Other source connections</div><span className="panel-meta">1 pending</span></div>
               {[
                 ["Bureau of Economic Analysis", "PCE & GDP · connector pending"],
-                ["Federal Reserve", "Policy & communications · connector pending"],
               ].map(([name, detail]) => (
                 <div className="watch-row" key={name}>
                   <div><div className="watch-name">{name}</div><div className="watch-desc">{detail}</div></div>
@@ -249,7 +251,7 @@ export default function Home() {
           </div>
 
           <div className="disclaimer">
-            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream currently contains illustrative records. BLS monthly economic observations are retrieved separately. No live news headlines or market prices are connected.
+            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream currently contains illustrative records. BLS monthly economic observations are retrieved separately. No broad multi-publisher news feed or market prices are connected. Official Federal Reserve monetary-policy announcements are displayed separately.
           </div>
           <footer className="footer">
             <span>MARKETPULSE · EVENT INTELLIGENCE</span>
