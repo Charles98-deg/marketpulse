@@ -19,3 +19,9 @@ MarketPulse allows an authenticated user to keep one private research note per e
 - \`DELETE /api/notes?eventId=...\` — delete the signed-in user's note for one event.
 
 Migration: \`supabase/migrations/0006_research_notes.sql\`.
+
+## Beta feedback
+
+Signed-in users can submit feedback categories for data accuracy, source quality, AI analysis, missing events, usability, bugs or other issues. Feedback is stored privately in `beta_feedback`; users can submit but cannot read other submissions. The event ID is attached when feedback is submitted from a selected event. The operator reviews submissions in the Supabase dashboard using an authorised admin account.
+
+Migration: `supabase/migrations/0008_beta_feedback.sql`.
