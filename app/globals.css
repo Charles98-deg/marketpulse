@@ -234,3 +234,33 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .auth-switch button { padding:0; border:0; background:none; color:var(--green); font-size:10px; }
 .auth-footer { margin-top:18px; color:#687681; font-size:9px; text-align:center; }
 @media (max-width:760px) { .top-actions { gap:7px; } .account-link { padding:5px 7px; } .auth-card { padding:22px; } }
+
+.account-page { min-height:100vh; background:var(--bg); }
+.account-header { height:62px; display:flex; align-items:center; justify-content:space-between; padding:0 26px; border-bottom:1px solid var(--line); background:#0c1116; }
+.account-header .auth-brand { margin:0; }
+.sign-out-button { padding:7px 10px; border:1px solid #34414b; border-radius:5px; background:#111820; color:#b9c5cd; font-size:10px; }
+.account-content { width:min(100% - 32px,900px); margin:0 auto; padding:30px 0 50px; }
+.account-content h1 { font-size:25px; margin-bottom:5px; }
+.account-email { color:var(--muted); font-size:12px; margin:0 0 20px; }
+.account-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+.account-summary div { padding:14px; border:1px solid var(--line); border-radius:7px; background:var(--panel); }
+.account-summary span, .account-summary strong { display:block; }
+.account-summary span { color:#82909b; font-size:9px; margin-bottom:8px; }
+.account-summary strong { color:#e1e8ed; font-size:12px; }
+.account-watchlist { margin-top:14px; }
+.account-instrument-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:14px; }
+.account-instrument { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px; border:1px solid #2a3540; border-radius:6px; background:#0c1116; color:#aab7c2; text-align:left; }
+.account-instrument span, .account-instrument strong, .account-instrument small { display:block; }
+.account-instrument strong { color:#e1e8ed; font-size:11px; }
+.account-instrument small { color:#778590; font-size:9px; margin-top:4px; }
+.account-instrument.selected { border-color:#37634e; background:#14231d; color:var(--green); }
+.account-instrument:disabled { opacity:.6; cursor:wait; }
+.account-watchlist-message { padding:0 14px 14px; }
+.account-back-link { margin-top:22px; font-size:10px; }
+.account-back-link a { color:var(--green); text-decoration:none; }
+@media (max-width:760px) {
+  .account-header { padding:0 15px; }
+  .account-content { padding-top:22px; }
+  .account-summary { grid-template-columns:1fr; }
+  .account-instrument-list { grid-template-columns:1fr; }
+}
