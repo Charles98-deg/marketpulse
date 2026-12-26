@@ -382,3 +382,21 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .research-note-delete:disabled { opacity:.5; cursor:not-allowed; }
 .research-note-message { margin:9px 0 0; color:#8a9aa5; font-size:9px; line-height:1.5; }
 .research-note-message a { color:var(--green); }
+
+.treasury-yield-panel { margin-top:17px; }
+.treasury-yield-asof { padding:10px 14px 0; color:#7f8d98; font-size:9px; }
+.treasury-yield-asof strong { color:#c7d3db; font-weight:600; }
+.treasury-yield-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:12px 14px; }
+.treasury-yield-cell { min-width:0; padding:10px; border:1px solid #26343e; border-radius:6px; background:#0c1116; }
+.treasury-yield-cell > span { display:block; color:#8d9aa5; font-size:9px; font-weight:650; }
+.treasury-yield-cell > strong { display:block; margin:7px 0; color:#e0e8ed; font-size:19px; font-weight:650; font-variant-numeric:tabular-nums; }
+.yield-change { display:flex; align-items:center; gap:3px; font-size:8px; line-height:1.4; white-space:normal; }
+.yield-change.up { color:#e4b36b; }
+.yield-change.down { color:#80c8a3; }
+.yield-change.neutral { color:#7e8b96; }
+.treasury-yield-empty { padding:18px 14px; color:#82909b; font-size:10px; line-height:1.6; }
+.treasury-yield-disclaimer { padding:10px 14px; border-top:1px solid var(--line); color:#788792; font-size:9px; line-height:1.6; }
+.treasury-yield-source { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:7px; }
+.treasury-yield-source a { display:inline-flex; align-items:center; gap:5px; color:#a8bac7; text-decoration:none; }
+.treasury-yield-source span { color:#6d7b86; font-size:8px; }
+@media (max-width:760px) { .treasury-yield-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
