@@ -35,5 +35,6 @@
   },
   "overrides": {
     "postcss": "^8.5.23"
-  }
+  },
+  "packageManager": "npm@10.9.9"
 }
