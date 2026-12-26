@@ -102,7 +102,7 @@ function TradingViewSymbolCard({
           <ExternalLink size={12} />
         </a>
       </div>
-      <div className="market-reference-widget" ref={containerRef} />
+      <div className="market-reference-widget tradingview-widget-container" ref={containerRef} />
     </article>
   );
 }
