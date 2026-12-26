@@ -139,3 +139,13 @@ These feeds include the original release title, publisher publication timestamp,
 - The adapter filters the `Personal Income and Outlays` item and retains its title, publisher timestamp, official BEA article URL, summary, current/previous personal-income percent changes, PCE spending percent change and dollar change, and next-release date.
 - Endpoint integration: unified `GET /api/events` and protected `POST /api/ingest`.
 - The RSS item does **not** provide headline or core PCE price-index inflation rates. MarketPulse labels that missing information explicitly. The separate BEA NIPA PCE index adapter requires `BEA_API_KEY`.
+
+## Official live media links
+
+The terminal provides outbound links to publisher-owned players:
+
+- Bloomberg Television: https://www.bloomberg.com/live/us
+- Bloomberg Radio: https://www.bloomberg.com/live/radio
+- CNBC Live TV: https://www.cnbc.com/live-tv/
+
+MarketPulse does not rehost, extract or redistribute these streams. Access, authentication, advertisements and geographic availability remain under publisher control. These links are not represented as a dedicated institutional squawk service.
