@@ -447,3 +447,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .beta-feedback-message { margin:10px 0 0; color:#9bd5b6; font-size:9px; }
 .beta-feedback-message a { color:var(--green); }
 @media (max-width:600px) { .beta-feedback form { grid-template-columns:1fr; } .beta-feedback form label:nth-child(3) { grid-column:auto; } }
+
+.research-note-hint { margin:-4px 0 9px; color:#71818d; font-size:8px; line-height:1.5; }
