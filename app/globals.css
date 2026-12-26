@@ -282,3 +282,16 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .remove-saved-event { display:grid; place-items:center; width:30px; height:30px; border:1px solid #4d3636; border-radius:5px; background:#201617; color:#d7a0a0; flex:none; }
 .remove-saved-event:disabled { opacity:.5; cursor:wait; }
 .saved-event-message { padding:0 14px 14px; }
+
+.bea-panel { margin-bottom:17px; }
+.bea-metric-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.bea-metric { padding:17px 16px; min-width:0; border-right:1px solid var(--line); }
+.bea-metric:last-child { border-right:0; }
+.bea-not-configured { justify-content:flex-start; color:#c9a568; }
+.bea-not-configured strong { color:#e5c991; font-size:11px; }
+.bea-not-configured p { margin:6px 0 0; color:#a98e5e; font-size:10px; line-height:1.5; }
+@media (max-width:760px) {
+  .bea-metric-grid { grid-template-columns:1fr; }
+  .bea-metric { border-right:0; border-bottom:1px solid var(--line); padding:13px 15px; }
+  .bea-metric:last-child { border-bottom:0; }
+}
