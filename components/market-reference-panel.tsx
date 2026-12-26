@@ -124,6 +124,9 @@ export function MarketReferencePanel() {
           <TradingViewSymbolCard key={market.symbol} {...market} />
         ))}
       </div>
+      <div className="market-reference-attribution">
+        Charts provided by <a href="https://www.tradingview.com/" target="_blank" rel="noreferrer">TradingView</a> using OANDA reference symbols.
+      </div>
       <div className="market-reference-disclaimer">
         These are third-party OANDA reference instruments, not a quote from your broker. Market availability, session status and data delay depend on the provider and TradingView access. MarketPulse does not extract or store widget data, and AI analysis does not use these charts as market confirmation.
       </div>
