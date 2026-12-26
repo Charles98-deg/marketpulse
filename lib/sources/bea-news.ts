@@ -170,6 +170,7 @@ export async function fetchBeaPceNewsFeed(): Promise<BeaPceNewsResult> {
 
   const xml = await response.text();
   const announcements = parseBeaPceNewsFeed(xml);
+  if (announcements.length === 0) throw new Error("No BEA Personal Income and Outlays entries could be parsed.");
 
   return {
     source: {
