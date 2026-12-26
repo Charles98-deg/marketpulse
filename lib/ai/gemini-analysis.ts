@@ -60,9 +60,9 @@ function strings(value: unknown, maximum: number): string[] {
     .slice(0, maximum);
 }
 
-function parseAnalysisOutput(
+export function parseAnalysisOutput(
   value: unknown,
-  input: AnalysisInput,
+  input: Pick<AnalysisInput, "affectedInstruments">,
 ): Omit<EventAnalysis, "eventId" | "model" | "generatedAt" | "marketConfirmation" | "source"> | null {
   if (!isRecord(value)) return null;
   const summary = typeof value.summary === "string" ? value.summary.trim() : "";
