@@ -16,12 +16,12 @@ async function getUserClient() {
 
 export async function GET() {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return NextResponse.json({ enabled: false, eventIds: [] }, { status: 503 });
+    return privateJson({ enabled: false, eventIds: [] }, { status: 503 });
   }
 
   const { supabase, userId } = await getUserClient();
   if (!userId) {
-    return NextResponse.json({ enabled: true, error: "Sign in to access saved events." }, { status: 401 });
+    return privateJson({ enabled: true, error: "Sign in to access saved events." }, { status: 401 });
   }
 
   const { data, error } = await supabase
@@ -31,7 +31,7 @@ export async function GET() {
     .order("created_at", { ascending: false });
 
   if (error) {
-    return NextResponse.json({ error: "Saved events could not be loaded." }, { status: 500 });
+    return privateJson({ error: "Saved events could not be loaded." }, { status: 500 });
   }
 
   const eventIds = (data ?? []).map((item) => item.event_id);
@@ -53,7 +53,7 @@ export async function GET() {
       .in("id", eventIds);
 
     if (eventError) {
-      return NextResponse.json({ error: "Saved event details could not be loaded." }, { status: 500 });
+      return privateJson({ error: "Saved event details could not be loaded." }, { status: 500 });
     }
 
     const createdAtById = new Map((data ?? []).map((item) => [item.event_id, item.created_at]));
@@ -63,7 +63,7 @@ export async function GET() {
     }));
   }
 
-  return NextResponse.json({
+  return privateJson({
     enabled: true,
     eventIds,
     savedCount: data?.length ?? 0,
@@ -73,25 +73,25 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return NextResponse.json({ error: "Account storage is not configured." }, { status: 503 });
+    return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   }
   const { supabase, userId } = await getUserClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to save events." }, { status: 401 });
+    return privateJson({ error: "Sign in to save events." }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
+    return privateJson({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
   const eventId = typeof body === "object" && body !== null && "eventId" in body
     ? body.eventId
     : null;
   if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 512) {
-    return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
+    return privateJson({ error: "A valid event identifier is required." }, { status: 400 });
   }
 
   const { error } = await supabase
@@ -102,39 +102,39 @@ export async function POST(request: NextRequest) {
     );
 
   if (error?.code === "23503") {
-    return NextResponse.json(
+    return privateJson(
       { error: "This event has not been persisted yet. Try again after the next ingestion run." },
       { status: 409 },
     );
   }
   if (error) {
-    return NextResponse.json({ error: "The event could not be saved." }, { status: 500 });
+    return privateJson({ error: "The event could not be saved." }, { status: 500 });
   }
 
-  return NextResponse.json({ status: "saved", eventId });
+  return privateJson({ status: "saved", eventId });
 }
 
 export async function DELETE(request: NextRequest) {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
-    return NextResponse.json({ error: "Account storage is not configured." }, { status: 503 });
+    return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   }
   const { supabase, userId } = await getUserClient();
   if (!userId) {
-    return NextResponse.json({ error: "Sign in to manage saved events." }, { status: 401 });
+    return privateJson({ error: "Sign in to manage saved events." }, { status: 401 });
   }
 
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
+    return privateJson({ error: "A valid JSON body is required." }, { status: 400 });
   }
 
   const eventId = typeof body === "object" && body !== null && "eventId" in body
     ? body.eventId
     : null;
   if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 512) {
-    return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
+    return privateJson({ error: "A valid event identifier is required." }, { status: 400 });
   }
 
   const { error } = await supabase
@@ -144,8 +144,8 @@ export async function DELETE(request: NextRequest) {
     .eq("event_id", eventId);
 
   if (error) {
-    return NextResponse.json({ error: "The event could not be removed." }, { status: 500 });
+    return privateJson({ error: "The event could not be removed." }, { status: 500 });
   }
 
-  return NextResponse.json({ status: "removed", eventId });
+  return privateJson({ status: "removed", eventId });
 }
