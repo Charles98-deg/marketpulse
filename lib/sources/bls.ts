@@ -92,7 +92,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function normalizeObservation(item: BlsObservation): EconomicObservation | null {
   const year = Number(item.year);
-  const periodMatch = /^M(\\d{2})$/.exec(item.period);
+  const periodMatch = /^M([0-9]{2})$/.exec(item.period);
   if (!Number.isInteger(year) || !periodMatch) return null;
 
   const numericValue = Number(item.value);
