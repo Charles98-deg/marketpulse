@@ -173,7 +173,7 @@ MarketPulse does not rehost, extract or redistribute these streams. Access, auth
 - OFAC retired its RSS feed in January 2025, so MarketPulse does not use the retired feed.
 - Connector: `lib/sources/ofac-recent-actions.ts`
 - The adapter reads the public official index and retains the latest action headline, release date, category and original OFAC notice URL.
-- The index listing does not include the full notice text. Such records are explicitly marked as headline-only and AI analysis is disabled until the full notice is retrieved. The headline/date publication is verified; the underlying designation details are not inferred.
+- The index listing provides headline and date only. When a user requests AI analysis, MarketPulse retrieves the linked official notice on demand and extracts its introductory paragraphs, section headings and related State Department press-release links. Individual SDN-list personal identifiers are deliberately excluded from the AI context. If notice retrieval fails, analysis remains unavailable. The headline/date publication is verified; the full designation details remain available at the original OFAC link.
 
 ## U.S. Treasury daily par yield curve
 
