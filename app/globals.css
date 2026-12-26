@@ -339,5 +339,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 
 .live-source-name { color:#aab7c1; }
 .live-source-item small { color:#6f7e89; font-size:8px; white-space:nowrap; }
-.live-source-item strong { color:#72d5a4; }
-.live-source-item:has(.error-dot) strong { color:var(--red); }
+.live-source-item .source-status-available { color:#72d5a4; }
+.live-source-item .source-status-unavailable { color:var(--red); }
