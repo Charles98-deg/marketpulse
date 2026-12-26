@@ -179,3 +179,21 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
   .release-main { min-width:0; }
   .release-status { grid-column:2; grid-row:2; }
 }
+
+.fed-panel { margin-top:14px; }
+.fed-source-label { display:inline-flex; align-items:center; gap:6px; color:#83d6aa; font-size:9px; font-weight:700; letter-spacing:.08em; white-space:nowrap; }
+.fed-list { padding:0 15px; }
+.fed-item { padding:13px 0; border-bottom:1px solid #1d2730; }
+.fed-item:last-child { border-bottom:0; }
+.fed-item-top { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#778590; font-size:9px; }
+.fed-item-top time { white-space:nowrap; font-variant-numeric:tabular-nums; }
+.fed-category { display:inline-flex; align-items:center; gap:5px; color:var(--blue); text-transform:uppercase; font-weight:700; letter-spacing:.08em; }
+.fed-item-title { display:inline-flex; align-items:baseline; gap:6px; margin-top:8px; color:#e2e9ee; font-size:12px; font-weight:650; line-height:1.5; text-decoration:none; }
+.fed-item-title:hover { color:var(--green); }
+.fed-item-title svg { flex:none; }
+.fed-item-summary { margin:5px 0 0; color:#8d9aa5; font-size:10px; line-height:1.5; }
+.fed-item-foot { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:9px; color:#72808b; font-size:9px; }
+@media (max-width:760px) {
+  .fed-item-top { align-items:flex-start; flex-direction:column; gap:5px; }
+  .fed-item-foot { align-items:flex-start; flex-direction:column; }
+}
