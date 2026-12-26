@@ -67,4 +67,4 @@ After deployment, verify:
 
 ## 5. Beta launch gate
 
-Do not announce a public beta until the live smoke tests pass, database migrations are confirmed, secret handling is reviewed, and the data-delay limitations are visible to users.
+Do not announce a public beta until the live smoke tests pass, database migrations are confirmed, secret handling is reviewed, the data-delay limitations are visible to users, and the operator identity, privacy contact, effective date and governing jurisdiction placeholders in the Privacy and Terms pages have been completed and legally reviewed.
