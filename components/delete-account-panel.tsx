@@ -38,7 +38,7 @@ export function DeleteAccountPanel() {
         <AlertTriangle size={15} />
         <h2 id="delete-account-title">Delete account</h2>
       </div>
-      <p>This permanently deletes your account, watchlist, saved events and private research notes. This action cannot be undone.</p>
+      <p>This permanently deletes your account, watchlist, saved events, private research notes and beta feedback submissions. This action cannot be undone.</p>
       <label>
         Type DELETE to confirm
         <input
