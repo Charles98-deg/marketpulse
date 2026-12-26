@@ -43,7 +43,6 @@ type AnalysisInput = {
   summary: string;
   publisher: string;
   publishedAt: string | null;
-  receivedAt: string | null;
   sourceUrl: string;
   affectedInstruments: string[];
   facts: string[];
@@ -270,7 +269,7 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
       sourceRecordId: input.sourceRecordId,
       publisher: input.publisher,
       publishedAt: input.publishedAt,
-      receivedAt: input.receivedAt,
+      receivedAt: null,
       url: input.sourceUrl,
     },
     persistenceStatus: "not_configured",
@@ -298,15 +297,18 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     summary: event.summary,
     publisher: event.publisher,
     publishedAt: event.publishedAt,
-    receivedAt: event.receivedAt,
     sourceUrl: event.sourceUrl,
     affectedInstruments: event.affectedInstruments,
     facts: event.facts,
     category: event.category,
   };
 
-  const analysis = await getCachedAnalysis(input);
-  const persistenceStatus = await persistPublicAnalysis(analysis, input);
+  const cachedAnalysis = await getCachedAnalysis(input);
+  const analysis = {
+    ...cachedAnalysis,
+    source: { ...cachedAnalysis.source, receivedAt: event.receivedAt },
+  };
+  const persistenceStatus = await persistPublicAnalysis(analysis, input, event.receivedAt);
 
   return {
     status: "ready",
@@ -317,6 +319,7 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
 async function persistPublicAnalysis(
   analysis: EventAnalysis,
   input: AnalysisInput,
+  receivedAt: string | null,
 ): Promise<"saved" | "not_configured" | "not_saved"> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return "not_configured";
@@ -339,7 +342,7 @@ async function persistPublicAnalysis(
           source_record_id: input.sourceRecordId,
           publisher: input.publisher,
           published_at: input.publishedAt,
-          received_at: input.receivedAt,
+          received_at: receivedAt,
           source_url: input.sourceUrl,
         }],
         analysis: {
