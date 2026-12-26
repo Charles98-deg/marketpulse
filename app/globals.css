@@ -101,7 +101,7 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .instrument-chips span { padding:5px 7px; color:#b6c4ce; border:1px solid #2c3944; border-radius:4px; font-size:9px; }
 .sample-notice { display:flex; align-items:center; gap:8px; padding:11px 15px; border-top:1px solid var(--line); color:#c9a568; background:#17140f; font-size:10px; }
 .empty-state { padding:28px 18px; color:#87949f; text-align:center; line-height:1.6; font-size:11px; }
-.lower-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+.lower-grid { display:grid; grid-template-columns:1fr; gap:14px; margin-top:14px; }
 .watch-row { display:flex; justify-content:space-between; align-items:center; padding:11px 15px; border-bottom:1px solid #1d2730; gap:10px; }
 .watch-row:last-child { border-bottom:0; }
 .watch-name { font-weight:650; font-size:11px; }
