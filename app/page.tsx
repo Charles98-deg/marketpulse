@@ -6,8 +6,6 @@ import {
   FileText, LayoutDashboard, Radio, ShieldCheck, SlidersHorizontal, Waves, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
-import { ReleaseCalendarPanel } from "@/components/release-calendar-panel";
-import { FederalReserveFeedPanel } from "@/components/federal-reserve-feed-panel";
 import { LiveEventStream } from "@/components/live-event-stream";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
@@ -36,7 +34,7 @@ export default function Home() {
           <span className="brand-beta">BETA</span>
         </div>
         <div className="top-actions">
-          <span className="demo-pill">SAMPLE EVENT FEED</span>
+          <span className="demo-pill">PRIMARY SOURCES</span>
           <span><span className="status-dot" />Broad news feed disconnected</span>
           <Bell size={16} aria-label="Notifications unavailable" />
         </div>
@@ -84,9 +82,6 @@ export default function Home() {
 
           <LiveEventStream />
 
-          <FederalReserveFeedPanel />
-
-          <ReleaseCalendarPanel />
 
           <div className="lower-grid">
             <section className="panel">
@@ -113,11 +108,11 @@ export default function Home() {
           </div>
 
           <div className="disclaimer">
-            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream currently contains illustrative records. BLS monthly economic observations are retrieved separately. No broad multi-publisher news feed or market prices are connected. Official Federal Reserve monetary-policy announcements are displayed separately.
+            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream combines official BLS scheduled releases and Federal Reserve monetary-policy publications. Publisher confirmation does not establish market impact. AI interpretation, broad multi-publisher news and market prices are not connected yet.
           </div>
           <footer className="footer">
             <span>MARKETPULSE · EVENT INTELLIGENCE</span>
-            <span>Build 0.3.0 · BLS data connector · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
+            <span>Build 0.4.0 · BLS + Federal Reserve sources · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
           </footer>
         </main>
       </div>
