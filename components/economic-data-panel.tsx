@@ -38,9 +38,12 @@ type LoadState =
 
 function formatValue(value: number | null, unit: string) {
   if (value === null) return "Not reported";
-  return new Intl.NumberFormat("en-US", {
+  const formatted = new Intl.NumberFormat("en-US", {
     maximumFractionDigits: unit === "index" ? 3 : 1,
-  }).format(value) + (unit === "percent" ? "%" : "");
+  }).format(value);
+  if (unit === "percent") return formatted + "%";
+  if (unit === "thousands") return formatted + " thousand";
+  return formatted + " index points";
 }
 
 export function EconomicDataPanel() {
