@@ -330,7 +330,7 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
           "No market-price, yield, dollar-index or volatility observations are connected.",
         ],
         analysisEligible: false,
-        analysisUnavailableReason: "The OFAC index supplies only a headline and date. Open the official notice; AI analysis remains disabled until its full text is attached.",
+        analysisUnavailableReason: "The index supplies only a headline and date. MarketPulse can retrieve official notice context on demand; individual sanctions-list personal identifiers are excluded from AI input.",
         sourceUrl: action.sourceUrl,
         isIllustrative: false,
       });
