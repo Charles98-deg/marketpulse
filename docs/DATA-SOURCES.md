@@ -166,3 +166,11 @@ MarketPulse does not rehost, extract or redistribute these streams. Access, auth
 - The adapter retains title, article URL, GUID, publisher timestamp, office attribution, document type, stated location and publisher-written article text.
 - Records are categorized as geopolitics and mapped to all four monitored instruments as a relevance prompt, not as a claim of price impact.
 - The event is marked as an official publication. This confirms that the Department published the statement; it does not independently verify every underlying claim.
+
+## OFAC Recent Actions index
+
+- Official index: https://ofac.treasury.gov/recent-actions
+- OFAC retired its RSS feed in January 2025, so MarketPulse does not use the retired feed.
+- Connector: `lib/sources/ofac-recent-actions.ts`
+- The adapter reads the public official index and retains the latest action headline, release date, category and original OFAC notice URL.
+- The index listing does not include the full notice text. Such records are explicitly marked as headline-only and AI analysis is disabled until the full notice is retrieved. The headline/date publication is verified; the underlying designation details are not inferred.
