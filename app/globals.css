@@ -130,3 +130,35 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
   .timestamp-grid { grid-template-columns:1fr; }
   .footer { display:block; line-height:1.8; }
 }
+
+.economic-panel { margin: 0 0 17px; }
+.economic-source-state { display:flex; align-items:center; gap:7px; color:#9aa8b2; font-size:9px; font-weight:700; letter-spacing:.07em; white-space:nowrap; }
+.connected-dot, .error-dot { display:inline-block; width:7px; height:7px; border-radius:50%; }
+.connected-dot { background:var(--green); }
+.error-dot { background:var(--red); }
+.economic-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.economic-metric { padding:17px 16px; border-right:1px solid var(--line); min-width:0; }
+.economic-metric:last-child { border-right:0; }
+.economic-metric-name { color:#9aa7b2; font-size:10px; font-weight:650; }
+.economic-metric-value { margin:12px 0 5px; font-size:25px; font-weight:650; letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.economic-metric-period { color:#7e8c97; font-size:10px; }
+.economic-footnote { color:#c6a76d; font-size:9px; margin-top:7px; line-height:1.4; }
+.economic-attribution { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; border-top:1px solid var(--line); padding:10px 15px; color:#7f8d99; font-size:9px; }
+.economic-attribution span { display:inline-flex; align-items:center; gap:6px; }
+.economic-attribution a { color:var(--green); text-decoration:none; }
+.economic-caveat { padding:0 15px 12px; color:#71808c; font-size:9px; line-height:1.5; }
+.economic-state { min-height:105px; display:flex; align-items:center; justify-content:center; gap:10px; padding:20px; color:#9aa7b2; font-size:11px; text-align:left; }
+.economic-error { justify-content:flex-start; color:#d4a1a1; }
+.economic-error strong { color:#e6c6c6; font-size:11px; }
+.economic-error p { color:#a88e8e; margin:6px 0 10px; line-height:1.5; }
+.retry-button { display:inline-flex; align-items:center; gap:6px; padding:6px 9px; border:1px solid #634242; border-radius:5px; color:#e3b1b1; background:#211718; font-size:10px; }
+.spin-icon { animation:economic-spin 1.4s linear infinite; }
+@keyframes economic-spin { to { transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce) { .spin-icon { animation:none; } }
+@media (max-width:760px) {
+  .economic-grid { grid-template-columns:1fr; }
+  .economic-metric { border-right:0; border-bottom:1px solid var(--line); padding:13px 15px; }
+  .economic-metric:last-child { border-bottom:0; }
+  .economic-metric-value { font-size:22px; margin:7px 0 3px; }
+  .economic-attribution { align-items:flex-start; flex-direction:column; }
+}
