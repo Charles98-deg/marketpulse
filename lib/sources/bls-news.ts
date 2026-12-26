@@ -137,6 +137,7 @@ async function fetchOneFeed(
   const xml = await response.text();
   const checkedAt = new Date().toISOString();
   const announcements = parseBlsAtomFeed(xml, feed);
+  if (announcements.length === 0) throw new Error("No BLS release entries could be parsed.");
 
   return {
     source: {
