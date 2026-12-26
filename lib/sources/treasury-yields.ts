@@ -95,7 +95,9 @@ export function parseTreasuryYieldCsv(csv: string): CsvRow[] {
 
     const values: Record<string, number> = {};
     for (const name of maturityNames) {
-      const value = Number(fields[indices[name]]);
+      const rawValue = fields[indices[name]]?.trim() ?? "";
+      if (!rawValue) return [];
+      const value = Number(rawValue);
       if (!Number.isFinite(value)) return [];
       values[name] = value;
     }
@@ -122,16 +124,17 @@ export async function fetchTreasuryYieldContext(): Promise<TreasuryYieldContext>
   const priorMonth = previousMonth(now.getUTCFullYear(), now.getUTCMonth() + 1);
   const months = [priorMonth, currentMonth];
 
-  const responses = await Promise.all(months.map(async (month) => {
+  const responses = await Promise.allSettled(months.map(async (month) => {
     const response = await fetch(csvUrl(month), {
       headers: { Accept: "text/csv,application/csv;q=0.9,*/*;q=0.8" },
       signal: AbortSignal.timeout(12_000),
     });
     if (!response.ok) throw new Error("Treasury CSV request failed with HTTP " + response.status + ".");
-    return response.text();
+    return parseTreasuryYieldCsv(await response.text());
   }));
 
-  const rows = responses.flatMap(parseTreasuryYieldCsv)
+  const rows = responses
+    .flatMap((result) => result.status === "fulfilled" ? result.value : [])
     .filter((row, index, all) => all.findIndex((item) => item.dateOnly === row.dateOnly) === index)
     .sort((a, b) => a.dateOnly.localeCompare(b.dateOnly));
 
