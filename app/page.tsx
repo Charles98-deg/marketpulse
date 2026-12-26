@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import {
   Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
   FileText, LayoutDashboard, ShieldCheck, Waves, Zap,
@@ -21,8 +20,11 @@ const instruments = [
 
 export default function Home() {
   const [activeNav, setActiveNav] = useState("Overview");
-  const searchParams = useSearchParams();
-  const accountDeleted = searchParams.get("accountDeleted") === "1";
+  const [accountDeleted, setAccountDeleted] = useState(false);
+
+  useEffect(() => {
+    setAccountDeleted(new URLSearchParams(window.location.search).get("accountDeleted") === "1");
+  }, []);
 
   const navItems = [
     { label: "Overview", href: "#overview", icon: LayoutDashboard },
