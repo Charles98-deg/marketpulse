@@ -7,6 +7,7 @@ import {
   SlidersHorizontal, Sparkles, Waves, X, Zap,
 } from "lucide-react";
 import { EconomicDataPanel } from "@/components/economic-data-panel";
+import { ReleaseCalendarPanel } from "@/components/release-calendar-panel";
 import {
   illustrativeEvents,
   searchEvents,
@@ -219,6 +220,8 @@ export default function Home() {
             </div>
             <div className="sample-notice"><Sparkles size={13} /> These are fictional walkthrough records, not current events. No live source or market data is connected.</div>
           </section>
+
+          <ReleaseCalendarPanel />
 
           <div className="lower-grid">
             <section className="panel">
