@@ -192,7 +192,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   default_watchlist_id uuid;
 begin
@@ -207,12 +207,12 @@ begin
 
   insert into public.watchlist_instruments (watchlist_id, symbol)
   select default_watchlist_id, symbol
-  from unnest(array['NAS100', 'US30', 'US500', 'XAUUSD']::text[]) as symbol
+  from unnest(array['NAS100', 'US30', 'US500', 'XAUUSD']::text[]) as instruments(symbol)
   on conflict (watchlist_id, symbol) do nothing;
 
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
