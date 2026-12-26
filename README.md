@@ -22,7 +22,7 @@ The first milestone is a functional event-intelligence workspace with:
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
-The primary-source layer includes three BLS monthly economic series, the official BLS upcoming release calendar, the Federal Reserve's monetary-policy RSS feed and an implemented BEA headline/core PCE adapter (BEA API key still required). The unified event stream combines published BLS CPI and Employment Situation releases, BEA Personal Income and Outlays releases, upcoming BLS and FOMC calendar entries, BEA Personal Income and Outlays releases and Federal Reserve announcements. No broad multi-publisher breaking-news feed or market-price provider is connected.
+The primary-source layer includes three BLS monthly economic series, the official BLS upcoming release calendar, the Federal Reserve's monetary-policy RSS feed and an implemented BEA headline/core PCE adapter (BEA API key still required). The unified event stream combines published BLS CPI and Employment Situation releases, BEA Personal Income and Outlays releases, upcoming BLS and FOMC calendar entries, and Federal Reserve announcements. No broad multi-publisher breaking-news feed or programmatic market-price provider is connected; TradingView embeds display OANDA reference charts only.
 
 ## Technology
 
