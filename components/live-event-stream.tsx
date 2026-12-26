@@ -506,6 +506,7 @@ export function LiveEventStream() {
                       {selectedEvent.uncertainty.map((item) => <li key={item}>{item}</li>)}
                     </ul>
                   </div>
+                  <EventResearchNote eventId={selectedEvent.id} eventTitle={selectedEvent.title} />
                   <div className="detail-instruments">
                     <span className="detail-label">INSTRUMENTS TO REVIEW</span>
                     <div className="instrument-chips">
