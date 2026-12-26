@@ -36,7 +36,7 @@ function unescapeIcsText(value: string): string {
     .trim();
 }
 
-function easternLocalToUtc(
+function zonedLocalToUtc(
   year: number,
   month: number,
   day: number,
@@ -77,22 +77,27 @@ function easternLocalToUtc(
 }
 
 function parseIcsDate(value: string, tzid: string | undefined): Date | null {
-  const match = /^(\\d{4})(\\d{2})(\\d{2})(?:T(\\d{2})(\\d{2})(\\d{2})?(Z)?)?$/.exec(value);
+  const match = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(value);
   if (!match) return null;
 
   const [, y, m, d, hh = "00", mm = "00", ss = "00", utcMarker] = match;
-  const parts = [y, m, d, hh, mm, ss].map(Number);
-  const [year, month, day, hour, minute, second] = parts;
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) {
-    return null;
-  }
+  const [year, month, day, hour, minute, second] = [y, m, d, hh, mm, ss].map(Number);
+  const calendarDate = new Date(Date.UTC(year, month - 1, day));
+  if (
+    !Number.isInteger(year) ||
+    month < 1 || month > 12 ||
+    day < 1 || day > 31 ||
+    calendarDate.getUTCMonth() !== month - 1 ||
+    calendarDate.getUTCDate() !== day ||
+    hour > 23 || minute > 59 || second > 59
+  ) return null;
 
   if (utcMarker) return new Date(Date.UTC(year, month - 1, day, hour, minute, second));
   const zone = !tzid || tzid === "US-Eastern" || tzid === "US/Eastern"
     ? BLS_CALENDAR_SOURCE.timeZone
     : tzid;
   try {
-    return easternLocalToUtc(year, month, day, hour, minute, second, zone);
+    return zonedLocalToUtc(year, month, day, hour, minute, second, zone);
   } catch {
     return null;
   }
@@ -116,8 +121,8 @@ export function parseBlsCalendar(
   calendarText: string,
   now = new Date(),
 ): ScheduledRelease[] {
-  const unfolded = calendarText.replace(/\\r?\\n[ \\t]/g, "").replace(/\\r?\\n[ \\t]/g, "");
-  const lines = unfolded.split(/\\r?\\n/);
+  const unfolded = calendarText.replace(/\r?\n[ \t]/g, "");
+  const lines = unfolded.split(/\r?\n/);
   const events: ScheduledRelease[] = [];
   let current: string[] | null = null;
 
@@ -148,7 +153,10 @@ export function parseBlsCalendar(
       if (title && startsAt && startsAt.getTime() >= now.getTime()) {
         const category = classifyRelease(title);
         events.push({
-          id: fields.get("UID") || `bls-${startsAt.toISOString()}-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+          id: fields.get("UID") || (
+            "bls-" + startsAt.toISOString() + "-" +
+            title.toLowerCase().replace(/[^a-z0-9]+/g, "-")
+          ),
           title,
           startsAt: startsAt.toISOString(),
           publisher: BLS_CALENDAR_SOURCE.publisher,
@@ -175,7 +183,7 @@ export async function fetchBlsCalendar(): Promise<BlsCalendar> {
   });
 
   if (!response.ok) {
-    throw new Error(`BLS calendar request failed with HTTP ${response.status}.`);
+    throw new Error("BLS calendar request failed with HTTP " + response.status + ".");
   }
 
   const calendarText = await response.text();
