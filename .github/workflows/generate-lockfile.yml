@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/generate-lockfile.yml"
+      - "package.json"
   workflow_dispatch:
 
 permissions:
