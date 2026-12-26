@@ -184,7 +184,6 @@ async function generateGeminiAnalysis(input: AnalysisInput): Promise<EventAnalys
       system_instruction: systemInstruction,
       store: false,
       generation_config: {
-        temperature: 0.2,
         thinking_level: "low",
         max_output_tokens: 1_200,
       },
