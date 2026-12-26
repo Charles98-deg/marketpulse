@@ -351,6 +351,8 @@ insert into public.sources (id, publisher, source_type, source_url, description)
 values
   ('bls-public-data-api', 'U.S. Bureau of Labor Statistics', 'economic_api', 'https://www.bls.gov/developers/', 'Monthly CPI, unemployment and nonfarm employment series.'),
   ('bls-release-calendar', 'U.S. Bureau of Labor Statistics', 'release_calendar', 'https://www.bls.gov/schedule/news_release/bls.ics', 'Official scheduled economic release calendar.'),
+  ('bls-cpi-atom', 'U.S. Bureau of Labor Statistics — Consumer Price Index', 'rss', 'https://www.bls.gov/feed/cpi.rss', 'Official published CPI news releases.'),
+  ('bls-employment-atom', 'U.S. Bureau of Labor Statistics — Employment Situation', 'rss', 'https://www.bls.gov/feed/empsit.rss', 'Official published employment situation releases.'),
   ('federal-reserve-monetary-policy-rss', 'Board of Governors of the Federal Reserve System', 'rss', 'https://www.federalreserve.gov/feeds/press_monetary.xml', 'Official monetary-policy press releases and FOMC communications.'),
   ('bea-api', 'U.S. Bureau of Economic Analysis', 'economic_api', 'https://apps.bea.gov/api/', 'PCE, GDP and national income data. Connector pending API key.')
 on conflict (id) do update set
