@@ -222,7 +222,7 @@ export default function Home() {
 
           <div className="lower-grid">
             <section className="panel">
-              <div className="panel-header"><div className="panel-title">Source health</div><span className="panel-meta">0 connected</span></div>
+              <div className="panel-header"><div className="panel-title">Other source connections</div><span className="panel-meta">2 pending</span></div>
               {[
                 ["Bureau of Economic Analysis", "PCE & GDP · connector pending"],
                 ["Federal Reserve", "Policy & communications · connector pending"],
