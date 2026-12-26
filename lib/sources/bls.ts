@@ -34,25 +34,11 @@ export const BLS_SOURCE = {
 
 export type BlsSeriesKey = (typeof BLS_SOURCE.series)[number]["key"];
 
-type BlsFootnote = { code?: string; text?: string };
-type BlsObservation = {
-  year: string;
-  period: string;
-  periodName: string;
-  value: string;
-  footnotes?: BlsFootnote[];
-};
-
 type BlsSeriesResponse = {
   seriesID: string;
   data?: unknown[];
 };
 
-type BlsApiResponse = {
-  status?: string;
-  message?: string[];
-  Results?: { series?: BlsSeriesResponse[] }[];
-};
 
 export type EconomicObservation = {
   year: number;
@@ -88,6 +74,10 @@ export type BlsDataset = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
+}
+
+function isBlsSeriesResponse(value: unknown): value is BlsSeriesResponse {
+  return isRecord(value) && typeof value.seriesID === "string" && Array.isArray(value.data);
 }
 
 function normalizeObservation(item: unknown): EconomicObservation | null {
@@ -149,6 +139,7 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     body: JSON.stringify(requestBody),
     signal: AbortSignal.timeout(12_000),
+    cache: "force-cache",
     next: { revalidate: BLS_SOURCE.cacheSeconds },
   });
 
@@ -164,9 +155,16 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     throw new Error(messages[0] ?? "BLS did not return a successful response.");
   }
 
-  const results = (payload as BlsApiResponse).Results?.[0]?.series;
-  if (!Array.isArray(results)) {
-    throw new Error("BLS response did not contain a series collection.");
+  const resultGroups = isRecord(payload) && Array.isArray(payload.Results)
+    ? payload.Results
+    : [];
+  const firstGroup = resultGroups[0];
+  const rawResults = isRecord(firstGroup) && Array.isArray(firstGroup.series)
+    ? firstGroup.series
+    : [];
+  const results = rawResults.filter(isBlsSeriesResponse);
+  if (results.length === 0) {
+    throw new Error("BLS response did not contain a valid series collection.");
   }
 
   const series = BLS_SOURCE.series.map((definition): EconomicSeries => {
