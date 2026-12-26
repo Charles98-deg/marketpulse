@@ -10,6 +10,8 @@ MarketPulse is prepared for Supabase using the current Next.js App Router SSR pa
 - `middleware.ts`: refreshes Supabase auth claims and forwards cookie/cache headers. It safely passes through while Supabase environment values are absent.
 - `app/sign-in/`: email/password sign-in and registration UI.
 - `app/auth/callback/route.ts`: exchanges the email confirmation code for a session.
+- `app/account/`: authenticated account page, personal watchlist editor and saved-event list.
+- `app/api/watchlist` and `app/api/saved-events`: authenticated, RLS-protected personal data APIs.
 - `supabase/migrations/0001_initial_schema.sql`: initial schema, indexes, profile creation trigger and row-level security policies.
 
 The public research terminal does not require an account. Authentication is intended for personal features such as watchlists and saved events.
@@ -63,7 +65,7 @@ The project ref and credentials are intentionally not stored in this repository.
 
 ## Important boundary
 
-The migration and SSR clients are committed, but no Supabase project has been linked from this repository. Therefore database execution, auth email delivery, RLS integration tests and user sign-in cannot be verified yet. These are configuration/integration checks, not reasons to put secrets in source control.
+The migration and SSR clients are committed, but no Supabase project has been linked from this repository. A protected `POST /api/ingest` endpoint and a 15-minute GitHub Actions workflow are also prepared to store events after the project and deployment secrets are connected. Therefore database execution, auth email delivery, RLS integration tests and user sign-in cannot be verified yet. These are configuration/integration checks, not reasons to put secrets in source control.
 
 ## Scheduled ingestion
 
