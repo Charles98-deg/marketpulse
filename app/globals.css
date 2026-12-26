@@ -420,3 +420,13 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .auth-legal { display:flex !important; flex-direction:row !important; align-items:flex-start; gap:9px; color:#9eabb5 !important; font-size:10px !important; line-height:1.6; }
 .auth-legal input { width:14px; height:14px; flex:0 0 14px; margin:2px 0 0; accent-color:#5ed6a0; }
 .auth-legal a { color:#9bd7ba; text-decoration:underline; text-underline-offset:2px; }
+
+.delete-account-panel { margin-top:22px; padding:16px; border:1px solid #50363b; border-radius:8px; background:#171114; }
+.delete-account-heading { display:flex; align-items:center; gap:8px; color:#e2a0a0; }
+.delete-account-heading h2 { margin:0; font-size:13px; }
+.delete-account-panel > p { color:#ad9295; font-size:10px; line-height:1.6; }
+.delete-account-panel label { display:block; margin-top:12px; color:#b89da0; font-size:10px; }
+.delete-account-panel input { display:block; width:100%; max-width:240px; margin-top:6px; padding:9px; border:1px solid #604148; border-radius:5px; background:#0c090b; color:#f0dede; font:inherit; }
+.delete-account-panel button { display:inline-flex; align-items:center; gap:7px; margin-top:12px; padding:9px 12px; border:1px solid #814b53; border-radius:5px; background:#46252c; color:#f2dada; font-size:10px; }
+.delete-account-panel button:disabled { opacity:.45; cursor:not-allowed; }
+.delete-account-message { color:#f0a6a6 !important; }
