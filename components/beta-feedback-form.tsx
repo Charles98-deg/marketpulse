@@ -60,7 +60,7 @@ export function BetaFeedbackForm({ eventId = null }: { eventId?: string | null }
   return (
     <details className="beta-feedback" id="beta-feedback">
       <summary><MessageSquareText size={14} /> Share beta feedback</summary>
-      <p>Tell us what is inaccurate, missing, unclear or useful. Feedback is private to the MarketPulse team.</p>
+      <p>Tell us what is inaccurate, missing, unclear or useful. Feedback is private to the MarketPulse team. Do not include passwords, API keys or account credentials.</p>
       <form onSubmit={submit}>
         <label>
           What is this about?
