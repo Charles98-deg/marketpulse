@@ -7,19 +7,21 @@ Start as a modular Next.js application. Avoid splitting into independently deplo
 - `app/`: user-facing routes and server endpoints.
 - `components/`: reusable interface components.
 - `lib/`: domain types, source adapters, validation and shared utilities.
+- `components/`: source-aware dashboard panels and event workflows.
 - `database/migrations/`: versioned database schema (planned).
 - `docs/`: product, source and engineering contracts.
 
 ## Data flow
 
-1. Source adapters poll or receive permitted source updates.
+1. Source adapters poll or receive permitted source updates. The active primary-source adapters are the BLS Public Data API, BLS iCalendar release schedule and Federal Reserve monetary-policy RSS.
 2. Normalisation validates publisher identity, canonical URL, event time and publication time.
 3. Deduplication links syndicated copies to a common event without treating them as independent corroboration.
 4. Persist the original source record and ingestion timestamp.
 5. Enrich scheduled releases with actual, forecast, previous and revision data when attributable.
 6. Queue AI analysis separately from ingestion.
 7. Render raw event evidence even when the AI provider is unavailable.
-8. Add market snapshots only when a provider, instrument mapping, timestamp and delay characteristics are documented.
+8. The unified `GET /api/events` endpoint combines official scheduled releases and publisher announcements, preserving source-specific timestamps and partial-source failure states.
+9. Add market snapshots only when a provider, instrument mapping, timestamp and delay characteristics are documented.
 
 ## Planned persistence entities
 
