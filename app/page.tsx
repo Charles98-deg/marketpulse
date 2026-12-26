@@ -9,6 +9,7 @@ import { EconomicDataPanel } from "@/components/economic-data-panel";
 import { BeaPcePanel } from "@/components/bea-pce-panel";
 import { LiveEventStream } from "@/components/live-event-stream";
 import { MarketReferencePanel } from "@/components/market-reference-panel";
+import { TreasuryYieldPanel } from "@/components/treasury-yield-panel";
 import { LiveMediaPanel } from "@/components/live-media-panel";
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
@@ -101,6 +102,7 @@ export default function Home() {
           </div>
 
           <div id="market-context">
+            <TreasuryYieldPanel />
             <MarketReferencePanel />
           </div>
 
