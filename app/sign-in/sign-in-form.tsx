@@ -14,10 +14,15 @@ export function SignInForm({ configured }: Props) {
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [legalAccepted, setLegalAccepted] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!configured || busy) return;
+    if (mode === "sign-up" && !legalAccepted) {
+      setMessage("Please accept the Terms and Privacy Policy to create an account.");
+      return;
+    }
 
     setBusy(true);
     setMessage("");
@@ -35,6 +40,11 @@ export function SignInForm({ configured }: Props) {
           password,
           options: {
             emailRedirectTo: window.location.origin + "/auth/callback?next=/account",
+            data: {
+              terms_accepted_at: new Date().toISOString(),
+              terms_version: "beta-draft-2026-12-26",
+              privacy_version: "beta-draft-2026-12-26",
+            },
           },
         });
         if (error) throw error;
@@ -94,6 +104,19 @@ export function SignInForm({ configured }: Props) {
                 placeholder="At least 8 characters"
               />
             </label>
+            {mode === "sign-up" && (
+              <label className="auth-legal">
+                <input
+                  type="checkbox"
+                  checked={legalAccepted}
+                  onChange={(event) => setLegalAccepted(event.target.checked)}
+                  required
+                />
+                <span>
+                  I agree to the <Link href="/terms">Terms of Use</Link> and have read the <Link href="/privacy">Privacy Policy</Link>.
+                </span>
+              </label>
+            )}
             <button type="submit" disabled={busy}>
               {busy ? "Please wait…" : mode === "sign-in" ? "Sign in" : "Create account"}
             </button>
@@ -108,6 +131,7 @@ export function SignInForm({ configured }: Props) {
             type="button"
             onClick={() => {
               setMode(mode === "sign-in" ? "sign-up" : "sign-in");
+              setLegalAccepted(false);
               setMessage("");
             }}
           >
