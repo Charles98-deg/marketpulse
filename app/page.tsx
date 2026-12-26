@@ -108,11 +108,11 @@ export default function Home() {
           </div>
 
           <div className="disclaimer">
-            MarketPulse is an informational research workspace, not financial advice or a trading signal service. The event stream combines official BLS scheduled releases and Federal Reserve monetary-policy publications. Publisher confirmation does not establish market impact. AI interpretation, broad multi-publisher news and market prices are not connected yet.
+            MarketPulse is an informational research workspace, not a trading signal service. The event stream combines official BLS CPI and employment releases, BEA Personal Income and Outlays releases, BLS and FOMC schedules, and Federal Reserve policy publications. On-demand AI interpretation requires a server-side Gemini key; persistent analysis history requires Supabase. TradingView charts are third-party reference displays and are not used as programmatic market confirmation. Broad multi-publisher breaking news and licensed programmatic quotes are not connected.
           </div>
           <footer className="footer">
             <span>MARKETPULSE · EVENT INTELLIGENCE</span>
-            <span>Build 0.4.0 · BLS + Federal Reserve sources · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
+            <span>Build 0.5.0 · BLS + BEA + Federal Reserve sources · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
           </footer>
         </main>
       </div>
