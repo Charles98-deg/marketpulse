@@ -12,6 +12,7 @@ import type {
 } from "@/lib/intelligence-events";
 
 type CategoryFilter = "All" | "Macro" | "Central banks" | "Geopolitics";
+type EventStateFilter = "All events" | "Upcoming" | "Published";
 const EMPTY_EVENTS: IntelligenceEvent[] = [];
 
 type Analysis = {
@@ -43,6 +44,7 @@ type State =
   | { status: "error"; message: string };
 
 const categories: CategoryFilter[] = ["All", "Macro", "Central banks", "Geopolitics"];
+const eventStateFilters: EventStateFilter[] = ["All events", "Upcoming", "Published"];
 const instruments = ["NAS100", "US30", "US500", "XAUUSD"];
 
 function formatDate(
@@ -78,7 +80,7 @@ function VerificationLabel({ event }: { event: IntelligenceEvent }) {
 
 function SourceHealth({ sources }: { sources: EventSourceStatus[] }) {
   return (
-    <div className="live-source-strip" aria-label="Primary source connection status">
+    <div id="source-monitor" className="live-source-strip" aria-label="Primary source connection status">
       {sources.map((source) => (
         <span className="live-source-item" key={source.id}>
           <span className={source.status === "available" ? "connected-dot" : "error-dot"} />
@@ -103,6 +105,7 @@ export function LiveEventStream() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [retry, setRetry] = useState(0);
   const [category, setCategory] = useState<CategoryFilter>("All");
+  const [eventStateFilter, setEventStateFilter] = useState<EventStateFilter>("All events");
   const [query, setQuery] = useState("");
   const [instrument, setInstrument] = useState("All instruments");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -219,6 +222,8 @@ export function LiveEventStream() {
     const normalized = query.trim().toLocaleLowerCase();
     return events.filter((event) => {
       const matchesCategory = category === "All" || event.category === category;
+      const matchesState = eventStateFilter === "All events" ||
+        (eventStateFilter === "Upcoming" ? event.state === "scheduled" : event.state === "published");
       const matchesInstrument =
         instrument === "All instruments" || event.affectedInstruments.includes(instrument);
       const searchable = [
@@ -228,20 +233,20 @@ export function LiveEventStream() {
         event.category,
         ...event.affectedInstruments,
       ].join(" ").toLocaleLowerCase();
-      return matchesCategory && matchesInstrument && (!normalized || searchable.includes(normalized));
+      return matchesCategory && matchesState && matchesInstrument && (!normalized || searchable.includes(normalized));
     });
-  }, [events, category, instrument, query]);
+  }, [events, category, eventStateFilter, instrument, query]);
 
   const selectedEvent =
     filteredEvents.find((event) => event.id === selectedId) ?? filteredEvents[0] ?? null;
 
   return (
-    <section className="panel live-event-panel" aria-labelledby="live-event-title">
+    <section id="event-intelligence" className="panel live-event-panel" aria-labelledby="live-event-title">
       <div className="panel-header">
         <div>
           <div className="panel-title" id="live-event-title">Primary-source event stream</div>
           <div className="panel-meta panel-meta-spaced">
-            Official BLS scheduled releases and Federal Reserve monetary-policy publications
+            BLS CPI and employment releases, BEA Personal Income and Outlays, FOMC calendar and Federal Reserve policy publications
           </div>
         </div>
         <button
