@@ -1,4 +1,5 @@
 import { fetchBlsCalendar } from "@/lib/sources/bls-calendar";
+import { fetchBlsNewsFeeds } from "@/lib/sources/bls-news";
 import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type {
   EventSourceStatus,
@@ -12,8 +13,9 @@ export type FeedAssembly = {
 };
 
 export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
-  const [blsResult, fedResult] = await Promise.allSettled([
+  const [blsResult, blsNewsResult, fedResult] = await Promise.allSettled([
     fetchBlsCalendar(),
+    fetchBlsNewsFeeds(),
     fetchFederalReserveFeed(),
   ]);
 
@@ -67,6 +69,62 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
       checkedAt: null,
       message: "The official BLS release calendar could not be retrieved.",
     });
+  }
+
+  if (blsNewsResult.status === "fulfilled") {
+    const news = blsNewsResult.value;
+    sources.push(...news.sources);
+
+    for (const announcement of news.announcements) {
+      const receivedAt = news.sources.find((source) => source.id === announcement.sourceId)?.checkedAt
+        ?? announcement.publishedAt;
+
+      events.push({
+        id: announcement.id,
+        sourceId: announcement.sourceId,
+        sourceRecordId: announcement.sourceRecordId,
+        sourceType: "official_announcement",
+        category: "Macro",
+        title: announcement.title,
+        summary: announcement.summary,
+        publisher: announcement.publisher,
+        publishedAt: announcement.publishedAt,
+        eventAt: null,
+        receivedAt,
+        state: "published",
+        verification: "confirmed",
+        verificationReason: "This release appears in the official U.S. Bureau of Labor Statistics Atom feed.",
+        affectedInstruments: announcement.affectedInstruments,
+        facts: [
+          announcement.summary,
+          "Publisher timestamp: " + announcement.publishedAt,
+        ],
+        interpretation: "This is a published primary-source economic release. MarketPulse has not yet verified a market reaction or attached a consensus forecast.",
+        uncertainty: [
+          "No attributed market consensus or forecast provider is attached to this release record.",
+          "No market-price, yield, dollar-index or volatility observations are connected.",
+        ],
+        sourceUrl: announcement.sourceUrl,
+        isIllustrative: false,
+      });
+    }
+  } else {
+    sources.push(
+      {
+        id: "bls-cpi-atom",
+        publisher: "U.S. Bureau of Labor Statistics — Consumer Price Index",
+        status: "unavailable",
+        checkedAt: null,
+        message: "The official BLS CPI news release feed could not be retrieved.",
+      },
+      {
+        id: "bls-employment-atom",
+        publisher: "U.S. Bureau of Labor Statistics — Employment Situation",
+        status: "unavailable",
+        checkedAt: null,
+        message: "The official BLS Employment Situation news release feed could not be retrieved.",
+      },
+    );
   }
 
   if (fedResult.status === "fulfilled") {
