@@ -210,7 +210,7 @@ export function parseOfacNoticeDetails(
   const paragraphs = [...bodyHtml.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)]
     .map((match) => cleanNoticeText(match[1]))
     .filter(Boolean)
-    .slice(0, 4);
+    .slice(0, 3);
   const headings = [...bodyHtml.matchAll(/<h[34]\b[^>]*>([\s\S]*?)<\/h[34]>/gi)]
     .map((match) => cleanNoticeText(match[1]))
     .filter(Boolean)
