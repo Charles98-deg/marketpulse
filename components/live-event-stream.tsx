@@ -80,12 +80,18 @@ function VerificationLabel({ event }: { event: IntelligenceEvent }) {
 }
 
 function SourceHealth({ sources }: { sources: EventSourceStatus[] }) {
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    setNow(Date.now());
+  }, [sources]);
+
   return (
     <div id="source-monitor" className="live-source-strip" aria-label="Primary source connection status">
       {sources.map((source) => {
         const checkedAt = source.checkedAt ? new Date(source.checkedAt) : null;
-        const ageMinutes = checkedAt && Number.isFinite(checkedAt.getTime())
-          ? Math.max(0, (Date.now() - checkedAt.getTime()) / 60_000)
+        const ageMinutes = checkedAt && now !== null && Number.isFinite(checkedAt.getTime())
+          ? Math.max(0, (now - checkedAt.getTime()) / 60_000)
           : null;
         const checkFreshness = ageMinutes === null
           ? "Unknown check age"
