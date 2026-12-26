@@ -11,6 +11,7 @@ import type {
 } from "@/lib/intelligence-events";
 
 type CategoryFilter = "All" | "Macro" | "Central banks" | "Geopolitics";
+const EMPTY_EVENTS: IntelligenceEvent[] = [];
 type State =
   | { status: "loading" }
   | { status: "ready"; feed: IntelligenceFeed }
@@ -91,7 +92,7 @@ export function LiveEventStream() {
     };
   }, [retry]);
 
-  const events = state.status === "ready" ? state.feed.events : [];
+  const events = state.status === "ready" ? state.feed.events : EMPTY_EVENTS;
   const filteredEvents = useMemo(() => {
     const normalized = query.trim().toLocaleLowerCase();
     return events.filter((event) => {
