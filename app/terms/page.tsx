@@ -38,7 +38,7 @@ export default function TermsPage() {
       <p>MarketPulse software, branding and original interface content belong to the operator or their respective licensors. Official-source material and third-party chart content remain subject to their publishers&apos; rights and terms.</p>
 
       <h2>8. Suspension and termination</h2>
-      <p>The operator may suspend access where necessary to protect the service, comply with law or address misuse. A user account termination and data-deletion process must be completed by the operator before public launch.</p>
+      <p>The operator may suspend access where necessary to protect the service, comply with law or address misuse. Signed-in users can permanently delete their account and associated personal workspace data from the Account page.</p>
 
       <h2>9. Disclaimers and liability</h2>
       <p>To the extent permitted by applicable law, the beta is provided on an “as is” and “as available” basis without warranties. The operator must have this section reviewed and adapted to the governing jurisdiction before public launch; it does not replace mandatory consumer or data-protection rights.</p>
