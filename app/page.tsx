@@ -2,40 +2,19 @@
 
 import { useMemo, useState } from "react";
 import {
-  Activity, Bell, BookOpen, CalendarDays, ChevronDown, CircleHelp,
-  Clock3, Command, ExternalLink, Eye, FileText, Filter, Gauge,
-  Globe2, LayoutDashboard, Play, Radio, Search, ShieldCheck,
-  SlidersHorizontal, Sparkles, Waves, Zap,
+  Activity, Bell, BookOpen, CalendarDays, Clock3, ExternalLink,
+  FileText, LayoutDashboard, Radio, Search, ShieldCheck,
+  SlidersHorizontal, Sparkles, Waves, X, Zap,
 } from "lucide-react";
+import {
+  illustrativeEvents,
+  searchEvents,
+  type EventCategory,
+  type MarketEvent,
+} from "@/lib/events";
 
-type Category = "All" | "Macro" | "Central banks" | "Geopolitics";
-
-const demoEvents = [
-  {
-    time: "09:30 ET",
-    category: "Macro",
-    title: "US economic calendar monitoring",
-    description: "Scheduled releases will appear here when a verified source connector is configured. No live release data is currently connected.",
-    source: "Source connector: not configured",
-    status: "AWAITING SOURCE",
-  },
-  {
-    time: "08:00 ET",
-    category: "Central banks",
-    title: "Federal Reserve communications watch",
-    description: "Official statements and speeches will be collected with their original publication timestamps and source links.",
-    source: "Source connector: not configured",
-    status: "AWAITING SOURCE",
-  },
-  {
-    time: "07:00 ET",
-    category: "Geopolitics",
-    title: "Verified headline monitoring",
-    description: "Developing reports will remain unconfirmed until corroborated against attributable primary or trusted sources.",
-    source: "Source connector: not configured",
-    status: "AWAITING SOURCE",
-  },
-] as const;
+type CategoryFilter = "All" | EventCategory;
+const categories: CategoryFilter[] = ["All", "Macro", "Central banks", "Geopolitics"];
 
 const instruments = [
   { symbol: "NAS100", name: "Nasdaq 100" },
@@ -44,14 +23,33 @@ const instruments = [
   { symbol: "XAUUSD", name: "Gold / US Dollar" },
 ];
 
+function VerificationLabel({ state }: { state: MarketEvent["verification"] }) {
+  const labels = {
+    confirmed: "CONFIRMED",
+    developing: "DEVELOPING",
+    unverified: "UNVERIFIED",
+  };
+  return <span className={`tag verification ${state}`}>{labels[state]}</span>;
+}
+
 export default function Home() {
-  const [category, setCategory] = useState<Category>("All");
+  const [category, setCategory] = useState<CategoryFilter>("All");
+  const [query, setQuery] = useState("");
+  const [instrument, setInstrument] = useState("All instruments");
+  const [selectedId, setSelectedId] = useState<string | null>(illustrativeEvents[0]?.id ?? null);
   const [activeNav, setActiveNav] = useState("Overview");
-  const categories: Category[] = ["All", "Macro", "Central banks", "Geopolitics"];
-  const events = useMemo(
-    () => category === "All" ? demoEvents : demoEvents.filter((event) => event.category === category),
-    [category],
-  );
+
+  const filteredEvents = useMemo(() => {
+    const byCategory = category === "All"
+      ? illustrativeEvents
+      : illustrativeEvents.filter((event) => event.category === category);
+    const byInstrument = instrument === "All instruments"
+      ? byCategory
+      : byCategory.filter((event) => event.affectedInstruments.includes(instrument));
+    return searchEvents(byInstrument, query);
+  }, [category, instrument, query]);
+
+  const selectedEvent = filteredEvents.find((event) => event.id === selectedId) ?? filteredEvents[0] ?? null;
 
   const navItems = [
     { label: "Overview", icon: LayoutDashboard },
@@ -67,13 +65,12 @@ export default function Home() {
         <div className="brand">
           <span className="brand-mark"><Waves size={16} /></span>
           <span>marketpulse</span>
-          <span style={{ color: "#64727e", fontWeight: 400, fontSize: 10 }}>BETA</span>
+          <span className="brand-beta">BETA</span>
         </div>
         <div className="top-actions">
-          <span className="demo-pill">DEMO ENVIRONMENT</span>
+          <span className="demo-pill">ILLUSTRATIVE DATA</span>
           <span><span className="status-dot" />No live feeds</span>
-          <Bell size={16} />
-          <CircleHelp size={16} />
+          <Bell size={16} aria-label="Notifications unavailable" />
         </div>
       </header>
 
@@ -86,12 +83,12 @@ export default function Home() {
             </button>
           ))}
           <div className="side-label">TOOLS</div>
-          <button className="nav-item" onClick={() => setActiveNav("Research notes")}><BookOpen size={15} /> Research notes</button>
-          <button className="nav-item" onClick={() => setActiveNav("Saved events")}><FileText size={15} /> Saved events</button>
-          <button className="nav-item" onClick={() => setActiveNav("Preferences")}><SlidersHorizontal size={15} /> Preferences</button>
+          <button className={`nav-item ${activeNav === "Research notes" ? "active" : ""}`} onClick={() => setActiveNav("Research notes")}><BookOpen size={15} /> Research notes</button>
+          <button className={`nav-item ${activeNav === "Saved events" ? "active" : ""}`} onClick={() => setActiveNav("Saved events")}><FileText size={15} /> Saved events</button>
+          <button className={`nav-item ${activeNav === "Preferences" ? "active" : ""}`} onClick={() => setActiveNav("Preferences")}><SlidersHorizontal size={15} /> Preferences</button>
           <div className="sidebar-note">
-            <div style={{ color: "#d4ded8", fontWeight: 650, marginBottom: 5 }}>Early access</div>
-            This workspace is a UI foundation. Market feeds and source verification are not connected yet.
+            <div className="sidebar-note-title">Early access</div>
+            This build uses clearly labelled illustrative records. No market or news provider is connected.
           </div>
         </aside>
 
@@ -102,113 +99,156 @@ export default function Home() {
               <h1>Event intelligence terminal</h1>
               <p className="subheading">The context behind the move. Evidence first, interpretation second.</p>
             </div>
-            <div className="updated"><Clock3 size={12} style={{ display: "inline", marginRight: 5 }} />Data connection: not configured</div>
+            <div className="updated"><Clock3 size={12} /> Source connection: not configured</div>
           </div>
 
           <section className="instrument-grid" aria-label="Instrument watchlist">
             {instruments.map((item) => (
               <div className="instrument" key={item.symbol}>
-                <div className="instrument-top"><span className="instrument-symbol">{item.symbol}</span><span className="placeholder">QUOTE UNAVAILABLE</span></div>
+                <div className="instrument-top"><span className="instrument-symbol">{item.symbol}</span><span className="placeholder">NO QUOTE</span></div>
                 <div className="instrument-value">— —</div>
-                <div className="instrument-change">{item.name} <span style={{ float: "right" }}>No price feed</span></div>
+                <div className="instrument-change">{item.name} <span className="float-muted">No price feed</span></div>
               </div>
             ))}
           </section>
 
-          <div className="content-grid">
-            <section className="panel">
-              <div className="panel-header">
-                <div>
-                  <div className="panel-title">Event stream</div>
-                  <div className="panel-meta" style={{ marginTop: 4 }}>Chronological intelligence · source connectors pending</div>
-                </div>
-                <button className="filter" aria-label="More filters"><Filter size={14} /></button>
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <div className="panel-title">Event stream</div>
+                <div className="panel-meta panel-meta-spaced">Search, filter and inspect structured event records</div>
               </div>
-              <div style={{ padding: "10px 13px", borderBottom: "1px solid var(--line)" }}>
-                <div className="filters">
-                  {categories.map((item) => (
-                    <button key={item} onClick={() => setCategory(item)} className={`filter ${category === item ? "active" : ""}`}>{item}</button>
-                  ))}
-                </div>
-              </div>
-              {events.map((event) => (
-                <article className="event-row" key={event.title}>
-                  <div className="event-time">{event.time}</div>
-                  <div>
-                    <div className="event-category">{event.category}</div>
-                    <div className="event-title">{event.title}</div>
-                    <div className="event-desc">{event.description}</div>
-                    <div className="event-source">{event.source}</div>
-                  </div>
-                  <span className="tag demo">{event.status}</span>
-                </article>
+              <span className="panel-meta">{filteredEvents.length} records</span>
+            </div>
+            <div className="event-controls">
+              <label className="search-field">
+                <Search size={14} />
+                <input
+                  aria-label="Search events"
+                  placeholder="Search event, source or instrument..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+                {query && <button className="clear-search" onClick={() => setQuery("")} aria-label="Clear search"><X size={13} /></button>}
+              </label>
+              <label className="instrument-select-label">
+                <span className="sr-only">Filter by instrument</span>
+                <select value={instrument} onChange={(event) => setInstrument(event.target.value)}>
+                  <option>All instruments</option>
+                  {instruments.map((item) => <option key={item.symbol}>{item.symbol}</option>)}
+                </select>
+              </label>
+            </div>
+            <div className="event-filters">
+              {categories.map((item) => (
+                <button key={item} onClick={() => setCategory(item)} className={`filter ${category === item ? "active" : ""}`} aria-pressed={category === item}>{item}</button>
               ))}
-              {events.length === 0 && <div className="empty-state">No items in this category yet.</div>}
-              <div className="empty-state" style={{ borderTop: "1px solid var(--line)", fontSize: 10 }}>
-                Demo placeholders only. Live event ingestion has not been enabled.
+            </div>
+
+            <div className="event-workspace">
+              <div className="event-list">
+                {filteredEvents.map((event) => (
+                  <button
+                    className={`event-card ${selectedEvent?.id === event.id ? "selected" : ""}`}
+                    key={event.id}
+                    onClick={() => setSelectedId(event.id)}
+                    aria-pressed={selectedEvent?.id === event.id}
+                  >
+                    <div className="event-card-top">
+                      <span className="event-category">{event.category}</span>
+                      <span className="sample-label">SAMPLE</span>
+                    </div>
+                    <div className="event-title">{event.title}</div>
+                    <div className="event-desc">{event.summary}</div>
+                    <div className="event-card-bottom">
+                      <span>{event.affectedInstruments.join(" · ")}</span>
+                      <VerificationLabel state={event.verification} />
+                    </div>
+                  </button>
+                ))}
+                {filteredEvents.length === 0 && (
+                  <div className="empty-state">No records match these filters. Try another category, instrument or search term.</div>
+                )}
+              </div>
+
+              <aside className="event-detail" aria-live="polite">
+                {selectedEvent ? (
+                  <>
+                    <div className="detail-header">
+                      <div>
+                        <div className="eyebrow">EVENT RECORD</div>
+                        <h2>{selectedEvent.title}</h2>
+                      </div>
+                      <VerificationLabel state={selectedEvent.verification} />
+                    </div>
+                    <div className="detail-section">
+                      <div className="detail-label">SOURCE & PROVENANCE</div>
+                      <div className="detail-value">{selectedEvent.publisher}</div>
+                      <div className="timestamp-grid">
+                        <div><span>Publisher time</span><strong>Not available</strong></div>
+                        <div><span>Received by MarketPulse</span><strong>Not received</strong></div>
+                      </div>
+                      {selectedEvent.sourceUrl ? (
+                        <a className="source-link" href={selectedEvent.sourceUrl} target="_blank" rel="noreferrer">Open original source <ExternalLink size={12} /></a>
+                      ) : <div className="detail-muted">No original source attached to this sample.</div>}
+                    </div>
+                    <div className="detail-section">
+                      <div className="detail-label">RECORDED FACTS</div>
+                      <ul className="detail-list">{selectedEvent.facts.map((fact) => <li key={fact}>{fact}</li>)}</ul>
+                    </div>
+                    <div className="detail-section">
+                      <div className="detail-label">INTERPRETATION</div>
+                      <p className="detail-paragraph">{selectedEvent.interpretation}</p>
+                    </div>
+                    <div className="detail-section">
+                      <div className="detail-label">UNCERTAINTY & MISSING EVIDENCE</div>
+                      <ul className="detail-list uncertainty-list">{selectedEvent.uncertainty.map((item) => <li key={item}>{item}</li>)}</ul>
+                    </div>
+                    <div className="detail-instruments">
+                      <span className="detail-label">INSTRUMENTS TO REVIEW</span>
+                      <div className="instrument-chips">{selectedEvent.affectedInstruments.map((symbol) => <span key={symbol}>{symbol}</span>)}</div>
+                    </div>
+                  </>
+                ) : (
+                  <div className="empty-state">Select an event record to inspect its evidence and analysis fields.</div>
+                )}
+              </aside>
+            </div>
+            <div className="sample-notice"><Sparkles size={13} /> These are fictional walkthrough records, not current events. No live source or market data is connected.</div>
+          </section>
+
+          <div className="lower-grid">
+            <section className="panel">
+              <div className="panel-header"><div className="panel-title">Source health</div><span className="panel-meta">0 connected</span></div>
+              {[
+                ["Bureau of Labor Statistics", "Inflation & employment"],
+                ["Bureau of Economic Analysis", "PCE & GDP"],
+                ["Federal Reserve", "Policy & communications"],
+              ].map(([name, detail]) => (
+                <div className="watch-row" key={name}>
+                  <div><div className="watch-name">{name}</div><div className="watch-desc">{detail}</div></div>
+                  <span className="watch-state">Not connected</span>
+                </div>
+              ))}
+            </section>
+            <section className="panel">
+              <div className="panel-header"><div className="panel-title">Live desk</div><span className="panel-meta"><Radio size={12} /> Media</span></div>
+              <div className="media-placeholder">
+                <div>
+                  <div className="media-icon"><Radio size={15} /></div>
+                  <div className="media-title">No media source connected</div>
+                  Authorised live streams and publisher links will appear here.
+                </div>
               </div>
             </section>
-
-            <div className="right-stack">
-              <section className="panel">
-                <div className="panel-header">
-                  <div className="panel-title">Source health</div>
-                  <span className="panel-meta">0 connected</span>
-                </div>
-                {[
-                  ["Bureau of Labor Statistics", "Economic releases"],
-                  ["Bureau of Economic Analysis", "Inflation & GDP"],
-                  ["Federal Reserve", "Policy & communications"],
-                ].map(([name, detail]) => (
-                  <div className="watch-row" key={name}>
-                    <div><div className="watch-name">{name}</div><div className="watch-desc">{detail}</div></div>
-                    <span className="watch-state">Not connected</span>
-                  </div>
-                ))}
-                <div style={{ padding: "10px 15px", color: "#74818c", fontSize: 10, lineHeight: 1.5 }}>
-                  Source status will reflect actual checks, not assumed availability.
-                </div>
-              </section>
-
-              <section className="panel">
-                <div className="panel-header">
-                  <div className="panel-title">Live desk</div>
-                  <span className="panel-meta"><Radio size={12} style={{ display: "inline", marginRight: 4 }} />Media</span>
-                </div>
-                <div className="media-placeholder">
-                  <div>
-                    <div className="media-icon"><Play size={15} /></div>
-                    <div style={{ color: "#d2dbe2", fontWeight: 650, marginBottom: 5 }}>No media source connected</div>
-                    Authorised live streams and publisher links will appear here.
-                  </div>
-                </div>
-                <div style={{ padding: "10px 14px", display: "flex", justifyContent: "space-between", color: "#788590", fontSize: 10 }}>
-                  <span>External media only</span><span>Source terms apply</span>
-                </div>
-              </section>
-
-              <section className="panel">
-                <div className="panel-header">
-                  <div className="panel-title">Analysis framework</div>
-                  <Sparkles size={14} color="#5ed6a0" />
-                </div>
-                <div style={{ padding: "13px 15px", color: "#8996a2", fontSize: 11, lineHeight: 1.8 }}>
-                  <div style={{ color: "#dce5eb", marginBottom: 5 }}>Every event analysis will separate:</div>
-                  <div>01 &nbsp; Confirmed facts and original sources</div>
-                  <div>02 &nbsp; Market interpretation and scenarios</div>
-                  <div>03 &nbsp; Observed price / cross-asset response</div>
-                  <div>04 &nbsp; Uncertainty and invalidation conditions</div>
-                </div>
-              </section>
-            </div>
           </div>
 
           <div className="disclaimer">
-            MarketPulse is an informational research workspace, not financial advice or a trading signal service. Prices and event information are currently unavailable because no live data providers are connected. Verify material information with the original publisher.
+            MarketPulse is an informational research workspace, not financial advice or a trading signal service. All displayed event records are illustrative. No live news, economic releases or prices are currently connected.
           </div>
           <footer className="footer">
-            <span>MARKETPULSE · EARLY ACCESS FOUNDATION</span>
-            <span>Build 0.1.0 · Live ingestion disabled · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer" style={{ color: "#8fa1ad" }}>GitHub <ExternalLink size={10} style={{ display: "inline" }} /></a></span>
+            <span>MARKETPULSE · EVENT INTELLIGENCE FOUNDATION</span>
+            <span>Build 0.2.0 · Illustrative records only · <a href="https://github.com/Charles98-deg/marketpulse" target="_blank" rel="noreferrer">GitHub <ExternalLink size={10} /></a></span>
           </footer>
         </main>
       </div>
