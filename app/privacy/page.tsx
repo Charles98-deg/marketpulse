@@ -17,7 +17,7 @@ export default function PrivacyPage() {
       <h2>1. Information we process</h2>
       <ul>
         <li><strong>Account information:</strong> email address and account identifier used by Supabase authentication.</li>
-        <li><strong>Workspace information:</strong> watchlist selections, saved event references and private research notes you create.</li>
+        <li><strong>Workspace information:</strong> watchlist selections, saved event references, private research notes and beta feedback submissions you create.</li>
         <li><strong>Service information:</strong> event-source requests, timestamps, error information and basic operational logs required to operate and secure the service.</li>
         <li><strong>Public source information:</strong> official economic releases, government statements, sanctions notices and daily Treasury yield observations.</li>
       </ul>
