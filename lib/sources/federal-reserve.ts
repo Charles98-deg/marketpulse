@@ -46,7 +46,7 @@ function decodeXml(value: string): string {
 }
 
 function extractTag(xml: string, tag: string): string | null {
-  const expression = new RegExp("<" + tag + "(?:\\\\s[^>]*)?>([\\\\s\\\\S]*?)</" + tag + ">", "i");
+  const expression = new RegExp("<" + tag + "(?:\\s[^>]*)?>([\\s\\S]*?)</" + tag + ">", "i");
   const match = expression.exec(xml);
   return match ? decodeXml(match[1]) : null;
 }
@@ -69,7 +69,7 @@ export function parseFederalReserveFeed(
     throw new Error("Federal Reserve response is not a valid RSS document.");
   }
 
-  const items = xml.match(/<item(?:\\\\s[^>]*)?>[\\\\s\\\\S]*?<\\\\/item>/gi) ?? [];
+  const items = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) ?? [];
   const seen = new Set<string>();
   const announcements: FederalReserveAnnouncement[] = [];
 
