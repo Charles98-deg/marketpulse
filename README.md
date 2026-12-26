@@ -27,7 +27,7 @@ The primary-source layer combines:
 - BEA Personal Income and Outlays RSS releases, plus a headline/core PCE price-index API adapter (BEA API key required for the price-index series).
 - Federal Reserve monetary-policy announcements and the official FOMC meeting calendar. Future meeting dates are labelled tentative and date-only where the publisher supplies no time.
 - U.S. State Department press releases. Publication is verified; underlying claims are not automatically treated as independently corroborated.
-- OFAC Recent Actions headlines. OFAC retired its RSS feed, so MarketPulse reads the public official index. The full notice is not yet retrieved and AI analysis is disabled for headline-only records.
+- OFAC Recent Actions headlines. OFAC retired its RSS feed, so MarketPulse reads the public official index. The index supplies headline/date only; when requested, MarketPulse retrieves the official notice context on demand and excludes individual SDN personal identifiers from the AI prompt.
 
 The market-context layer includes official daily U.S. Treasury par yields (2Y, 5Y, 10Y and 30Y) and display-only TradingView embeds for OANDA NAS100, US30, US500 and XAUUSD references. The embedded quotes are not extracted or used as AI market confirmation. There is no licensed programmatic intraday quote feed or broad commercial news wire connected.
 
