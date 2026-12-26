@@ -1,5 +1,6 @@
 import { fetchBlsCalendar } from "@/lib/sources/bls-calendar";
 import { fetchBlsNewsFeeds } from "@/lib/sources/bls-news";
+import { fetchBeaPceNewsFeed } from "@/lib/sources/bea-news";
 import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type {
   EventSourceStatus,
@@ -13,9 +14,10 @@ export type FeedAssembly = {
 };
 
 export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
-  const [blsResult, blsNewsResult, fedResult] = await Promise.allSettled([
+  const [blsResult, blsNewsResult, beaNewsResult, fedResult] = await Promise.allSettled([
     fetchBlsCalendar(),
     fetchBlsNewsFeeds(),
+    fetchBeaPceNewsFeed(),
     fetchFederalReserveFeed(),
   ]);
 
@@ -125,6 +127,85 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         message: "The official BLS Employment Situation news release feed could not be retrieved.",
       },
     );
+  }
+
+  if (beaNewsResult.status === "fulfilled") {
+    const beaNews = beaNewsResult.value;
+    sources.push(beaNews.source);
+
+    for (const announcement of beaNews.announcements) {
+      const receivedAt = beaNews.source.checkedAt ?? announcement.publishedAt;
+      const facts = [
+        announcement.summary,
+        "Reference period: " + announcement.period,
+      ];
+
+      if (announcement.personalIncomePercentChange) {
+        facts.push(
+          "Personal income monthly change: " +
+          announcement.personalIncomePercentChange +
+          (announcement.changeUnit === "PCT" ? "%" : " " + (announcement.changeUnit ?? "")),
+        );
+      }
+      if (announcement.previousIncomePercentChange && announcement.previousPeriod) {
+        facts.push(
+          "Previous personal income change (" + announcement.previousPeriod + "): " +
+          announcement.previousIncomePercentChange +
+          (announcement.changeUnit === "PCT" ? "%" : " " + (announcement.changeUnit ?? "")),
+        );
+      }
+      if (announcement.pceSpendingPercentChange) {
+        facts.push(
+          "Personal consumption expenditures monthly change: " +
+          announcement.pceSpendingPercentChange + "%",
+        );
+      }
+      if (announcement.pceSpendingAmountBillions && announcement.unitsOfMeasure === "BLN$") {
+        facts.push(
+          "Change in personal consumption expenditures: $" +
+          announcement.pceSpendingAmountBillions + " billion.",
+        );
+      }
+      if (announcement.nextReleaseDate) {
+        facts.push("BEA lists the next Personal Income and Outlays release as " + announcement.nextReleaseDate + ".");
+      }
+      facts.push("The RSS record does not provide the headline or core PCE price index inflation rates.");
+
+      events.push({
+        id: announcement.id,
+        sourceId: announcement.sourceId,
+        sourceRecordId: announcement.sourceRecordId,
+        sourceType: "official_announcement",
+        category: "Macro",
+        title: announcement.title,
+        summary: announcement.summary,
+        publisher: announcement.publisher,
+        publishedAt: announcement.publishedAt,
+        eventAt: null,
+        receivedAt,
+        state: "published",
+        verification: "confirmed",
+        verificationReason: "This release appears in the official U.S. Bureau of Economic Analysis news RSS feed.",
+        affectedInstruments: announcement.affectedInstruments,
+        facts,
+        interpretation: "This is a published primary-source Personal Income and Outlays release. The RSS data includes income and spending changes but not the headline or core PCE price index rates.",
+        uncertainty: [
+          "Headline and core PCE price index rates are not included in this RSS item; use the separate BEA PCE price-index dataset.",
+          "No attributed market consensus or forecast provider is attached.",
+          "No market-price, yield, dollar-index or volatility observations are connected.",
+        ],
+        sourceUrl: announcement.sourceUrl,
+        isIllustrative: false,
+      });
+    }
+  } else {
+    sources.push({
+      id: "bea-personal-income-rss",
+      publisher: "U.S. Bureau of Economic Analysis — Personal Income and Outlays",
+      status: "unavailable",
+      checkedAt: null,
+      message: "The official BEA Personal Income and Outlays RSS feed could not be retrieved.",
+    });
   }
 
   if (fedResult.status === "fulfilled") {
