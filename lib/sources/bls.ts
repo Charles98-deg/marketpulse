@@ -1,0 +1,187 @@
+export const BLS_SOURCE = {
+  id: "bls-public-data-api",
+  publisher: "U.S. Bureau of Labor Statistics",
+  endpoint: "https://api.bls.gov/publicAPI",
+  sourceUrl: "https://www.bls.gov/developers/",
+  cacheSeconds: 3600,
+  series: [
+    {
+      id: "CUSR0000SA0",
+      key: "cpi",
+      name: "Consumer Price Index",
+      description: "CPI-U, all items, U.S. city average, seasonally adjusted",
+      unit: "index",
+      release: "Monthly",
+    },
+    {
+      id: "LNS14000000",
+      key: "unemployment",
+      name: "Unemployment rate",
+      description: "Civilian unemployment rate, seasonally adjusted",
+      unit: "percent",
+      release: "Monthly",
+    },
+    {
+      id: "CES0000000001",
+      key: "nonfarmPayrolls",
+      name: "Total nonfarm employment",
+      description: "All employees, total nonfarm, seasonally adjusted",
+      unit: "thousands",
+      release: "Monthly",
+    },
+  ],
+} as const;
+
+export type BlsSeriesKey = (typeof BLS_SOURCE.series)[number]["key"];
+
+type BlsFootnote = { code?: string; text?: string };
+type BlsObservation = {
+  year: string;
+  period: string;
+  periodName: string;
+  value: string;
+  footnotes?: BlsFootnote[];
+};
+
+type BlsSeriesResponse = {
+  seriesID: string;
+  data?: BlsObservation[];
+};
+
+type BlsApiResponse = {
+  status?: string;
+  message?: string[];
+  Results?: { series?: BlsSeriesResponse[] }[];
+};
+
+export type EconomicObservation = {
+  year: number;
+  period: string;
+  periodName: string;
+  value: number | null;
+  footnotes: string[];
+};
+
+export type EconomicSeries = {
+  id: string;
+  key: BlsSeriesKey;
+  name: string;
+  description: string;
+  unit: string;
+  release: string;
+  observations: EconomicObservation[];
+  latest: EconomicObservation | null;
+};
+
+export type BlsDataset = {
+  source: {
+    id: string;
+    publisher: string;
+    sourceUrl: string;
+    endpointVersion: "v1" | "v2";
+    status: "connected";
+    checkedAt: string;
+    cacheSeconds: number;
+  };
+  series: EconomicSeries[];
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function normalizeObservation(item: BlsObservation): EconomicObservation | null {
+  const year = Number(item.year);
+  const periodMatch = /^M(\\d{2})$/.exec(item.period);
+  if (!Number.isInteger(year) || !periodMatch) return null;
+
+  const numericValue = Number(item.value);
+  return {
+    year,
+    period: item.period,
+    periodName: item.periodName,
+    value: item.value.trim() !== "" && Number.isFinite(numericValue) ? numericValue : null,
+    footnotes: (item.footnotes ?? [])
+      .map((note) => note.text?.trim())
+      .filter((note): note is string => Boolean(note)),
+  };
+}
+
+function getLatest(observations: EconomicObservation[]): EconomicObservation | null {
+  return [...observations].sort((a, b) => {
+    const aPeriod = Number(a.period.slice(1));
+    const bPeriod = Number(b.period.slice(1));
+    return b.year - a.year || bPeriod - aPeriod;
+  })[0] ?? null;
+}
+
+export async function fetchBlsDataset(): Promise<BlsDataset> {
+  const now = new Date();
+  const endYear = now.getUTCFullYear();
+  const startYear = endYear - 2;
+  const registrationKey = process.env.BLS_REGISTRATION_KEY;
+  const endpointVersion = registrationKey ? "v2" : "v1";
+  const endpoint = `${BLS_SOURCE.endpoint}/${endpointVersion}/timeseries/data/`;
+
+  const requestBody: Record<string, unknown> = {
+    seriesid: BLS_SOURCE.series.map((series) => series.id),
+    startyear: String(startYear),
+    endyear: String(endYear),
+  };
+  if (registrationKey) requestBody.registrationkey = registrationKey;
+
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(requestBody),
+    signal: AbortSignal.timeout(12_000),
+    next: { revalidate: BLS_SOURCE.cacheSeconds },
+  });
+
+  if (!response.ok) {
+    throw new Error(`BLS request failed with HTTP ${response.status}.`);
+  }
+
+  const payload: unknown = await response.json();
+  if (!isRecord(payload) || payload.status !== "REQUEST_SUCCEEDED") {
+    const messages = isRecord(payload) && Array.isArray(payload.message)
+      ? payload.message.filter((item): item is string => typeof item === "string")
+      : [];
+    throw new Error(messages[0] ?? "BLS did not return a successful response.");
+  }
+
+  const results = (payload as BlsApiResponse).Results?.[0]?.series;
+  if (!Array.isArray(results)) {
+    throw new Error("BLS response did not contain a series collection.");
+  }
+
+  const series = BLS_SOURCE.series.map((definition): EconomicSeries => {
+    const rawSeries = results.find((item) => item.seriesID === definition.id);
+    if (!rawSeries || !Array.isArray(rawSeries.data)) {
+      throw new Error(`BLS response is missing series ${definition.id}.`);
+    }
+    const observations = rawSeries.data
+      .map(normalizeObservation)
+      .filter((item): item is EconomicObservation => item !== null)
+      .sort((a, b) => a.year - b.year || Number(a.period.slice(1)) - Number(b.period.slice(1)));
+
+    return {
+      ...definition,
+      observations,
+      latest: getLatest(observations),
+    };
+  });
+
+  return {
+    source: {
+      id: BLS_SOURCE.id,
+      publisher: BLS_SOURCE.publisher,
+      sourceUrl: BLS_SOURCE.sourceUrl,
+      endpointVersion,
+      status: "connected",
+      checkedAt: new Date().toISOString(),
+      cacheSeconds: BLS_SOURCE.cacheSeconds,
+    },
+    series,
+  };
+}
