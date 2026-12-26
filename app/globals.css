@@ -363,3 +363,5 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
 .event-state-filter.active { color:#dce9e2; border-color:#365b49; background:#17251f; }
 
 #overview, #event-intelligence, #economic-calendar, #source-monitor, #market-context, #saved-events { scroll-margin-top: 76px; }
+
+.verification-reason { margin:9px 0 0; font-size:9px; line-height:1.55; }
