@@ -4,6 +4,7 @@ import { fetchFederalReserveFeed } from "@/lib/sources/federal-reserve";
 import type { IntelligenceEvent, IntelligenceFeed, EventSourceStatus } from "@/lib/intelligence-events";
 
 export const runtime = "nodejs";
+export const dynamic = "force-static";
 export const revalidate = 900;
 
 export async function GET() {
