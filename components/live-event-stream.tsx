@@ -433,23 +433,29 @@ export function LiveEventStream() {
                     <div className="detail-label">INTERPRETATION</div>
                     <p className="detail-paragraph">{selectedEvent.interpretation}</p>
                   </div>
-                  <div className="ai-analysis-action">
-                    <button
-                      className="analysis-button"
-                      onClick={() => void generateAnalysis(selectedEvent)}
-                      disabled={selectedEvent.state !== "published" || analysisState?.status === "loading"}
-                    >
-                      <Sparkles size={13} />
-                      {selectedEvent.state !== "published"
-                        ? "Analysis available after release"
-                        : analysisState?.eventId === selectedEvent.id && analysisState.status === "ready"
-                          ? "Refresh analysis"
-                          : analysisState?.eventId === selectedEvent.id && analysisState.status === "loading"
-                            ? "Analysing source…"
-                            : "Generate AI interpretation"}
-                    </button>
-                    <span>Gemini · evidence-led · no trade signals</span>
-                  </div>
+                  {selectedEvent.analysisEligible === false ? (
+                    <div className="analysis-not-available">
+                      {selectedEvent.analysisUnavailableReason ?? "There is not enough source material for a reliable AI interpretation."}
+                    </div>
+                  ) : (
+                    <div className="ai-analysis-action">
+                      <button
+                        className="analysis-button"
+                        onClick={() => void generateAnalysis(selectedEvent)}
+                        disabled={selectedEvent.state !== "published" || analysisState?.status === "loading"}
+                      >
+                        <Sparkles size={13} />
+                        {selectedEvent.state !== "published"
+                          ? "Analysis available after release"
+                          : analysisState?.eventId === selectedEvent.id && analysisState.status === "ready"
+                            ? "Refresh analysis"
+                            : analysisState?.eventId === selectedEvent.id && analysisState.status === "loading"
+                              ? "Analysing source…"
+                              : "Generate AI interpretation"}
+                      </button>
+                      <span>Gemini · evidence-led · no trade signals</span>
+                    </div>
+                  )}
                   {analysisState?.eventId === selectedEvent.id && analysisState.status === "error" && (
                     <div className="analysis-error" role="alert">{analysisState.message}</div>
                   )}
