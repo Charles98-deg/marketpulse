@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  AlertTriangle, Bookmark, BookmarkCheck, ExternalLink, RefreshCw, Search, X,
+  AlertTriangle, Bookmark, BookmarkCheck, ExternalLink, RefreshCw, Search, Sparkles, X,
 } from "lucide-react";
 import type {
   EventSourceStatus,
@@ -13,6 +13,29 @@ import type {
 
 type CategoryFilter = "All" | "Macro" | "Central banks" | "Geopolitics";
 const EMPTY_EVENTS: IntelligenceEvent[] = [];
+
+type Analysis = {
+  eventId: string;
+  model: string;
+  generatedAt: string;
+  summary: string;
+  whyItMayMatter: string;
+  instrumentChannels: Array<{
+    symbol: string;
+    transmissionChannel: string;
+    conditionalScenario: string;
+    confirmationEvidence: string;
+    contraryEvidence: string;
+  }>;
+  uncertainties: string[];
+  whatToWatch: string[];
+  marketConfirmation: "not_available";
+};
+
+type AnalysisState =
+  | { eventId: string; status: "loading" }
+  | { eventId: string; status: "ready"; analysis: Analysis }
+  | { eventId: string; status: "error"; message: string };
 type State =
   | { status: "loading" }
   | { status: "ready"; feed: IntelligenceFeed }
@@ -63,6 +86,7 @@ export function LiveEventStream() {
   const [savingEvent, setSavingEvent] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveEnabled, setSaveEnabled] = useState(false);
+  const [analysisState, setAnalysisState] = useState<AnalysisState | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -143,6 +167,26 @@ export function LiveEventStream() {
       setSaveMessage(error instanceof Error ? error.message : "The event could not be saved.");
     } finally {
       setSavingEvent(false);
+    }
+  }
+
+  async function generateAnalysis(event: IntelligenceEvent) {
+    setAnalysisState({ eventId: event.id, status: "loading" });
+    try {
+      const response = await fetch("/api/analysis", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ eventId: event.id }),
+      });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Event analysis failed.");
+      setAnalysisState({ eventId: event.id, status: "ready", analysis: payload as Analysis });
+    } catch (error) {
+      setAnalysisState({
+        eventId: event.id,
+        status: "error",
+        message: error instanceof Error ? error.message : "Event analysis failed.",
+      });
     }
   }
 
@@ -347,6 +391,60 @@ export function LiveEventStream() {
                     <div className="detail-label">INTERPRETATION</div>
                     <p className="detail-paragraph">{selectedEvent.interpretation}</p>
                   </div>
+                  <div className="ai-analysis-action">
+                    <button
+                      className="analysis-button"
+                      onClick={() => void generateAnalysis(selectedEvent)}
+                      disabled={selectedEvent.state !== "published" || analysisState?.status === "loading"}
+                    >
+                      <Sparkles size={13} />
+                      {selectedEvent.state !== "published"
+                        ? "Analysis available after release"
+                        : analysisState?.eventId === selectedEvent.id && analysisState.status === "ready"
+                          ? "Refresh analysis"
+                          : analysisState?.eventId === selectedEvent.id && analysisState.status === "loading"
+                            ? "Analysing source…"
+                            : "Generate AI interpretation"}
+                    </button>
+                    <span>Gemini · evidence-led · no trade signals</span>
+                  </div>
+                  {analysisState?.eventId === selectedEvent.id && analysisState.status === "error" && (
+                    <div className="analysis-error" role="alert">{analysisState.message}</div>
+                  )}
+                  {analysisState?.eventId === selectedEvent.id && analysisState.status === "ready" && (
+                    <section className="ai-analysis-result" aria-label="AI event interpretation">
+                      <div className="ai-analysis-heading">
+                        <div className="detail-label">AI INTERPRETATION</div>
+                        <span>{analysisState.analysis.model}</span>
+                      </div>
+                      <p className="detail-paragraph">{analysisState.analysis.summary}</p>
+                      <div className="detail-label">WHY IT MAY MATTER</div>
+                      <p className="detail-paragraph">{analysisState.analysis.whyItMayMatter}</p>
+                      {analysisState.analysis.instrumentChannels.map((channel) => (
+                        <div className="analysis-instrument" key={channel.symbol}>
+                          <strong>{channel.symbol}</strong>
+                          <p>{channel.transmissionChannel}</p>
+                          <div><span>Conditional scenario</span>{channel.conditionalScenario}</div>
+                          <div><span>Evidence to confirm</span>{channel.confirmationEvidence}</div>
+                          <div><span>Contrary evidence</span>{channel.contraryEvidence}</div>
+                        </div>
+                      ))}
+                      <div className="detail-label">UNCERTAINTIES</div>
+                      <ul className="detail-list uncertainty-list">
+                        {analysisState.analysis.uncertainties.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                      <div className="detail-label">WHAT TO WATCH</div>
+                      <ul className="detail-list">
+                        {analysisState.analysis.whatToWatch.map((item) => <li key={item}>{item}</li>)}
+                      </ul>
+                      <div className="analysis-market-status">
+                        Market confirmation: not available — no connected price, yield or volatility feed.
+                      </div>
+                      <div className="analysis-footnote">
+                        AI-generated interpretation of the linked official source. Not a verified fact, forecast or trading instruction.
+                      </div>
+                    </section>
+                  )}
                   <div className="detail-section">
                     <div className="detail-label">UNCERTAINTY & MISSING EVIDENCE</div>
                     <ul className="detail-list uncertainty-list">
