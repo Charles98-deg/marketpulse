@@ -22,7 +22,7 @@ The first milestone is a functional event-intelligence workspace with:
 - A four-instrument watchlist.
 - A clearly labelled media and market-context area.
 
-The first ingestion milestone will focus on scheduled US macroeconomic releases from primary sources. Real integrations will be added only with documented source terms, timestamp handling and failure states. Any illustrative UI data must be visibly labelled as demo data.
+The first source adapter now retrieves three official monthly BLS series (CPI-U, unemployment and total nonfarm employment) through a server-side API route. These are latest published economic observations, not live market quotes. The event stream remains illustrative until a dedicated news/release ingestion pipeline is connected.
 
 ## Technology
 
@@ -46,13 +46,14 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 2 — Event-intelligence workspace.** The browser interface now supports local search, category and instrument filters, selectable event records, provenance fields, facts, interpretation and uncertainty. Its bundled records are fictional walkthrough fixtures, not current events. Live news ingestion, market quotes, AI analysis, authentication and persistence are not yet connected. The interface must not be mistaken for a live data service.
+**Phase 3 — First primary-source adapter.** The terminal now includes a server-side BLS connector for CPI-U, unemployment and nonfarm payroll employment observations, plus explicit loading and source-failure states. The event stream still uses fictional walkthrough fixtures. Live news ingestion, economic release-calendar scheduling, market quotes, AI analysis, authentication and persistence remain under development. The BLS data is cached and must not be mistaken for intraday market data.
 
 ## Documentation
 
 - [Product specification](docs/PRODUCT-SPEC.md)
 - [System architecture](docs/SYSTEM-ARCHITECTURE.md)
 - [Data sources and provenance](docs/DATA-SOURCES.md)
+- [Engineering skills](docs/ENGINEERING-SKILLS.md)
 - [Event analysis contract](docs/EVENT-ANALYSIS-CONTRACT.md)
 - [Testing strategy](docs/TESTING-STRATEGY.md)
 
