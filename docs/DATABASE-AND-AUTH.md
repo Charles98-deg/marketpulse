@@ -31,6 +31,7 @@ Do not commit real environment files or secrets.
 | `sources` | Provider identity and source metadata |
 | `events` | Normalized event records and lifecycle |
 | `event_sources` | Provenance and evidence links |
+| `event_revisions` | Append-only snapshots of distinct source revisions |
 | `economic_series_observations` | Append-only macro observations and revisions |
 | `market_snapshots` | Timestamped instrument quotes and delay metadata |
 | `ai_analyses` | Versioned analysis with evidence references |
@@ -63,3 +64,16 @@ The project ref and credentials are intentionally not stored in this repository.
 ## Important boundary
 
 The migration and SSR clients are committed, but no Supabase project has been linked from this repository. Therefore database execution, auth email delivery, RLS integration tests and user sign-in cannot be verified yet. These are configuration/integration checks, not reasons to put secrets in source control.
+
+## Scheduled ingestion
+
+`POST /api/ingest` assembles BLS calendar and Federal Reserve RSS records, then persists the current normalized event state, provenance links, distinct source revisions and source-health checks.
+
+The endpoint requires `Authorization: Bearer <MARKETPULSE_INGESTION_SECRET>`. It uses constant-time secret comparison and returns no-store responses. It does not accept a caller-supplied event payload; source data is fetched server-side from the configured official providers.
+
+`.github/workflows/ingestion.yml` is prepared to call this endpoint every 15 minutes and can also be run manually. After deployment, configure these GitHub Actions repository secrets:
+
+- `MARKETPULSE_BASE_URL`: the deployed HTTPS origin, without a trailing slash.
+- `MARKETPULSE_INGESTION_SECRET`: the same strong random value configured as a server-side deployment environment variable.
+
+The Supabase service-role key is also required by the deployment. Until the deployment URL, ingestion secret and Supabase project credentials are configured, the workflow safely skips and no database writes occur.
