@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { fetchBeaPceDataset } from "@/lib/sources/bea";
 
 export const runtime = "nodejs";
-export const dynamic = "force-static";
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
