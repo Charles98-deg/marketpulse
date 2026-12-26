@@ -264,3 +264,11 @@ h1 { font-size:23px; letter-spacing:-.04em; margin:0 0 7px; font-weight:650; }
   .account-summary { grid-template-columns:1fr; }
   .account-instrument-list { grid-template-columns:1fr; }
 }
+
+.event-save-row { display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding:12px 0; border-bottom:1px solid #202a33; }
+.save-event-button { display:inline-flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #365d4b; border-radius:5px; color:#bce7d0; background:#14251e; font-size:10px; }
+.save-event-button.saved { color:#8fd9b1; background:#122019; }
+.save-event-button:disabled { opacity:.6; cursor:wait; }
+.save-event-unavailable { color:#7f8d99; font-size:9px; }
+.save-event-message { color:#c5a979; font-size:9px; line-height:1.5; }
+.save-event-message a { color:var(--green); margin-left:6px; }
