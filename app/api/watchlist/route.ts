@@ -10,6 +10,13 @@ function privateJson(body: unknown, init?: ResponseInit) {
   return NextResponse.json(body, { ...init, headers });
 }
 
+function isSupabaseConfigured() {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+  );
+}
+
 async function getAuthenticatedClient() {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.getClaims();
@@ -39,6 +46,7 @@ async function getOrCreateMainWatchlist(supabase: Awaited<ReturnType<typeof crea
 }
 
 export async function GET() {
+  if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to access your watchlist." }, { status: 401 });
@@ -67,6 +75,7 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
@@ -102,6 +111,7 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!isSupabaseConfigured()) return privateJson({ error: "Account storage is not configured." }, { status: 503 });
   const { supabase, userId } = await getAuthenticatedClient();
   if (!userId) {
     return NextResponse.json({ error: "Sign in to update your watchlist." }, { status: 401 });
