@@ -54,7 +54,13 @@ Open http://localhost:3000.
 
 ## Project status
 
-**Phase 5 — Multi-source event intelligence and personal workspace.** The repository now contains source adapters for BLS scheduled and published releases, BEA Personal Income and Outlays, the FOMC calendar, Federal Reserve announcements, State Department press releases and OFAC Recent Actions. It includes date-precision handling, verification explanations, upcoming/published filters, source check timestamps, on-demand Gemini analysis, idempotent analysis persistence, private event research notes, watchlists, saved events, account deletion and private beta feedback collection. The market desk shows daily Treasury yields and display-only TradingView references; it does not claim intraday market confirmation. CI runs dependency audit, type-check, lint, tests and production build. The Supabase project and provider credentials are not connected, so account persistence, scheduled ingestion and Gemini analysis require configuration before live operation. The app has not been deployed.
+**Phase 5 — Multi-source event intelligence and personal workspace.** The repository now contains source adapters for BLS scheduled and published releases, BEA Personal Income and Outlays, the FOMC calendar, Federal Reserve announcements, State Department press releases and OFAC Recent Actions. It includes date-precision handling, verification explanations, upcoming/published filters, source check timestamps, on-demand Gemini analysis, idempotent analysis persistence, private event research notes, watchlists, saved events, account deletion and private beta feedback collection. The market desk shows daily Treasury yields and display-only TradingView references; it does not claim intraday market confirmation. CI runs dependency audit, type-check, lint, tests and production build. The Supabase project and provider credentials are not connected in the build session, so account persistence, scheduled ingestion and Gemini analysis require owner-side configuration before full live operation. The repository homepage points to a Vercel hostname, but the deployed revision and runtime health have not been verified.
+
+## Release readiness
+
+See [the complete public-beta go-live checklist](docs/GO-LIVE-CHECKLIST.md) for Supabase migrations, Vercel configuration, GitHub Actions secrets, legal launch gates and live acceptance tests. Once the production environment is configured, run `npm run release:smoke -- https://your-production-host` or trigger the GitHub **MarketPulse live smoke tests** workflow.
+
+The GitHub repository metadata currently points to `https://marketpulse-rouge-ten.vercel.app`; that pointer is not treated as proof of a healthy deployment. Production configuration and live smoke tests are still required.
 
 ## Documentation
 
