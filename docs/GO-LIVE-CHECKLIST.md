@@ -2,13 +2,13 @@
 
 **Repository:** https://github.com/Charles98-deg/marketpulse  
 **Vercel hostname recorded in GitHub repository metadata:** https://marketpulse-rouge-ten.vercel.app  
-**Current verified code state:** CI is run on every push to `main`. The final release commit must pass all CI steps before launch.  
+**Current verified code state:** CI runs on every push to `main`. The earlier release commit `2cf474992a7fa6e7d6f297779117add45af7bcb9` passed; commits after it, including the SQL delimiter and RLS fixes, still need a fresh CI pass.  
 **Important:** A repository homepage URL is not proof that a current Vercel deployment is healthy. Run the release smoke workflow after the domain and environment are configured.
 
 ## 1. Application and release engineering
 
 - [x] Core event-intelligence application, source adapters, event details, source provenance, watchlist, saved events, private notes, account deletion and beta feedback are in the repository.
-- [x] Database migrations are versioned through `0009_ai_analysis_rate_limits.sql`.
+- [x] Database migrations are versioned through `0010_research_notes_rls_performance.sql`.
 - [x] CI includes dependency audit, type-check, lint, tests and production build.
 - [x] CI uses `npm ci` against the committed lockfile.
 - [x] Baseline security response headers are configured.
@@ -16,21 +16,21 @@
 - [x] Public AI analysis has atomic per-IP limits of 4 requests per minute and 30 per day; only keyed hashes are stored.
 - [x] A repeatable production smoke-test script and manual GitHub Actions workflow are provided.
 - [x] CI passed on the current release commit (`2cf474992a7fa6e7d6f297779117add45af7bcb9`, run `52296135969`): dependency audit, TypeScript check, lint, tests, release-script syntax and production build.
-- [ ] Run the live smoke tests against the production URL.
+- [ ] Run the live smoke tests against the production URL after all provider secrets are configured.
 
 ## 2. Hosting and domain
 
 - [ ] Confirm the Vercel project is connected to `Charles98-deg/marketpulse` and the production branch is `main`.
 - [ ] Confirm the production deployment for the final commit is Ready, not just a preview deployment.
 - [ ] Confirm the hostname `marketpulse-rouge-ten.vercel.app` resolves to the intended project and loads over HTTPS. A custom domain is optional for the first beta.
-- [ ] Confirm Vercel Node.js runtime is compatible with Node 22.
-- [ ] Add all required environment variables to the Vercel Production environment, then redeploy.
+- [x] Confirm Vercel Node.js runtime is set to 22.x.
+- [ ] Add `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY` and `BEA_API_KEY` to Vercel Production, then redeploy. Supabase URL, publishable key and encrypted ingestion secret are already set.
 
-No Vercel administration connection is available to this build session, so the Vercel project, environment variables and deployment status cannot be changed or verified here.
+Vercel administration is connected. Verified project `marketpulse` is linked to `Charles98-deg/marketpulse`; Node.js runtime is set to 22.x. Supabase URL, publishable key and encrypted ingestion secret are configured for Production, Preview and Development. Service-role, Gemini and BEA keys remain to be added.
 
 ## 3. Supabase project, database and authentication
 
-Create a Supabase project and apply the nine SQL migrations in order:
+A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been created in `ap-south-1`. All ten migrations below are applied and recorded in Supabase migration history:
 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_event_time_precision.sql`
@@ -40,12 +40,14 @@ Create a Supabase project and apply the nine SQL migrations in order:
 6. `supabase/migrations/0006_research_notes.sql`
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
-9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
+9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`  
+10. `supabase/migrations/0010_research_notes_rls_performance.sql`
 
 Use the Supabase SQL Editor or the Supabase CLI after linking the intended project. Review the SQL against the target project before applying it. Do not apply production migrations to an unrelated project.
 
 Then:
-- [ ] Confirm all nine migrations completed successfully.
+- [x] Confirm all ten migrations completed successfully and are recorded in migration history.
+- [x] Confirm RLS is enabled on all 15 public tables.
 - [ ] Confirm RLS is enabled on all user-owned tables.
 - [ ] Set the Supabase Site URL to the production URL.
 - [ ] Add the production auth callback URL: `https://marketpulse-rouge-ten.vercel.app/auth/callback`.
@@ -55,7 +57,7 @@ Then:
 - [ ] Test watchlist, saved-event and private-note ownership with two separate test accounts.
 - [ ] Delete a disposable test account and verify its personal records and feedback are cascade-deleted.
 
-There is no connected Supabase project or migration-execution credential in this session. The SQL is committed but is not represented as applied.
+The project is connected and migrations are applied. Supabase Auth Site URL/redirects and SMTP delivery still require dashboard configuration and end-to-end testing.
 
 ## 4. Production environment variables
 
@@ -77,7 +79,7 @@ Use unique production secrets. Do not put secrets in GitHub source, commit messa
 
 Configure repository Actions secrets:
 - [ ] `MARKETPULSE_BASE_URL` = `https://marketpulse-rouge-ten.vercel.app` (or the confirmed production URL).
-- [ ] `MARKETPULSE_INGESTION_SECRET` = exactly the same random value as the Vercel server environment variable.
+- [ ] `MARKETPULSE_INGESTION_SECRET` = the same value as the encrypted Vercel variable. Copy it directly from Vercel into GitHub Actions Secrets; do not send it in chat.
 
 Then:
 - [ ] Run **MarketPulse ingestion** manually once and confirm it completes.
