@@ -1,0 +1,125 @@
+# MarketPulse — Public Beta Go-Live Checklist
+
+**Repository:** https://github.com/Charles98-deg/marketpulse  
+**Vercel hostname recorded in GitHub repository metadata:** https://marketpulse-rouge-ten.vercel.app  
+**Current verified code state:** CI passed on the December 28, 2026 code changes before the production-readiness additions in this commit series. Re-run CI on the final commit before launch.  
+**Important:** A repository homepage URL is not proof that a current Vercel deployment is healthy. Run the release smoke workflow after the domain and environment are configured.
+
+## 1. Application and release engineering
+
+- [x] Core event-intelligence application, source adapters, event details, source provenance, watchlist, saved events, private notes, account deletion and beta feedback are in the repository.
+- [x] Database migrations are versioned through `0008_beta_feedback.sql`.
+- [x] CI includes dependency audit, type-check, lint, tests and production build.
+- [x] CI uses `npm ci` against the committed lockfile.
+- [x] Baseline security response headers are configured.
+- [x] A production readiness endpoint reports database, auth, feedback-schema, AI, BEA and ingestion configuration without exposing secret values.
+- [x] A repeatable production smoke-test script and manual GitHub Actions workflow are provided.
+- [ ] Final CI run passes on the final release commit.
+- [ ] Run the live smoke tests against the production URL.
+
+## 2. Hosting and domain
+
+- [ ] Confirm the Vercel project is connected to `Charles98-deg/marketpulse` and the production branch is `main`.
+- [ ] Confirm the production deployment for the final commit is Ready, not just a preview deployment.
+- [ ] Confirm the hostname `marketpulse-rouge-ten.vercel.app` resolves to the intended project and loads over HTTPS. A custom domain is optional for the first beta.
+- [ ] Confirm Vercel Node.js runtime is compatible with Node 22.
+- [ ] Add all required environment variables to the Vercel Production environment, then redeploy.
+
+No Vercel administration connection is available to this build session, so the Vercel project, environment variables and deployment status cannot be changed or verified here.
+
+## 3. Supabase project, database and authentication
+
+Create a Supabase project and apply the eight SQL migrations in order:
+
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_event_time_precision.sql`
+3. `supabase/migrations/0003_ai_analysis_idempotency.sql`
+4. `supabase/migrations/0004_state_department_source.sql`
+5. `supabase/migrations/0005_ofac_recent_actions_source.sql`
+6. `supabase/migrations/0006_research_notes.sql`
+7. `supabase/migrations/0007_treasury_yield_source.sql`
+8. `supabase/migrations/0008_beta_feedback.sql`
+
+Use the Supabase SQL Editor or the Supabase CLI after linking the intended project. Review the SQL against the target project before applying it. Do not apply production migrations to an unrelated project.
+
+Then:
+- [ ] Confirm the eight migrations completed successfully.
+- [ ] Confirm RLS is enabled on all user-owned tables.
+- [ ] Set the Supabase Site URL to the production URL.
+- [ ] Add the production auth callback URL: `https://marketpulse-rouge-ten.vercel.app/auth/callback`.
+- [ ] Add only the required redirect URLs; avoid broad wildcard redirects.
+- [ ] Configure email delivery with a verified sender and production SMTP provider before inviting public users.
+- [ ] Test email confirmation, sign-in, sign-out and password recovery.
+- [ ] Test watchlist, saved-event and private-note ownership with two separate test accounts.
+- [ ] Delete a disposable test account and verify its personal records and feedback are cascade-deleted.
+
+There is no connected Supabase project or migration-execution credential in this session. The SQL is committed but is not represented as applied.
+
+## 4. Production environment variables
+
+Set these in Vercel **Production** (and Preview only when testing preview deployments):
+
+| Variable | Required for full beta | Notes |
+|---|---:|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public/browser key only |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side only; never use a `NEXT_PUBLIC_` prefix |
+| `MARKETPULSE_INGESTION_SECRET` | Yes | Strong random secret protecting source ingestion |
+| `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
+| `BEA_API_KEY` | Yes | BEA PCE series integration |
+| `BLS_REGISTRATION_KEY` | Optional | Higher BLS API quota |
+
+Use unique production secrets. Do not put secrets in GitHub source, commit messages, issue comments or client-side variables. Do not send them in chat.
+
+## 5. GitHub Actions ingestion
+
+Configure repository Actions secrets:
+- [ ] `MARKETPULSE_BASE_URL` = `https://marketpulse-rouge-ten.vercel.app` (or the confirmed production URL).
+- [ ] `MARKETPULSE_INGESTION_SECRET` = exactly the same random value as the Vercel server environment variable.
+
+Then:
+- [ ] Run **MarketPulse ingestion** manually once and confirm it completes.
+- [ ] Check the Supabase `events`, `event_sources`, `event_revisions` and `source_health` tables contain expected rows.
+- [ ] Confirm repeat runs are idempotent and update source-health timestamps.
+- [ ] Confirm the scheduled 15-minute workflow continues to succeed. GitHub schedule execution is best-effort, not a guaranteed real-time feed.
+
+## 6. Third-party data and AI
+
+- [x] The product distinguishes official publisher facts from interpretation and uncertainty.
+- [x] Intraday widgets are presentation-only; they are not treated as licensed programmatic price evidence.
+- [x] Daily Treasury yield context is labelled as daily macro context, not intraday quotes.
+- [ ] Confirm the BEA key works and the PCE series endpoint returns current observations.
+- [ ] Confirm Gemini requests succeed and the model's analysis is reviewed against real events.
+- [ ] Keep the current market-data licensing limitation visible. A licensed intraday feed is **not required** for the limited beta as currently scoped, provided the app does not claim to show programmatic live quotes or verified intraday market reaction. It becomes a blocker before selling or redistributing such data.
+
+## 7. Legal and public-facing information
+
+The Privacy and Terms pages still contain explicit operator placeholders. They must not be published with placeholders.
+
+The operator must provide and approve:
+- [ ] Exact operator/legal entity name.
+- [ ] Public privacy/support contact email.
+- [ ] Effective date.
+- [ ] Governing jurisdiction.
+- [ ] A legal review of the privacy, data-processing, AI, third-party data and liability terms for the actual operator and target markets.
+
+These are founder/legal decisions and cannot be inferred or invented by the developer. Do not use someone else's identity or an unmonitored email address.
+
+## 8. Manual launch acceptance
+
+After configuration and deployment:
+- [ ] Open the production homepage on mobile and desktop.
+- [ ] Complete a new account registration and email confirmation.
+- [ ] Sign in, add/remove a watchlist instrument, save/unsave an event and create/edit/delete a private note.
+- [ ] Submit beta feedback and verify the record is present in the private Supabase table.
+- [ ] Confirm one user cannot read another user's notes, watchlist or feedback.
+- [ ] Verify account deletion on a disposable account.
+- [ ] Confirm unauthenticated ingestion is rejected and authenticated ingestion writes records.
+- [ ] Confirm source outages are displayed as partial/unavailable, not healthy empty data.
+- [ ] Confirm AI analysis is available, rate/usage monitored at the provider, and never presented as a verified fact or trading instruction.
+- [ ] Run the GitHub **MarketPulse live smoke tests** workflow.
+- [ ] Review Vercel logs, Supabase logs and provider usage after the first live test.
+
+## Final launch decision
+
+MarketPulse is ready for a controlled public beta only after all unchecked provider, legal and live-acceptance items above are complete. The repository and CI can be prepared here; creating/authorising external accounts, applying migrations to the founder's database, setting private provider credentials, filling legal identity fields and accepting provider terms require the account owner.
