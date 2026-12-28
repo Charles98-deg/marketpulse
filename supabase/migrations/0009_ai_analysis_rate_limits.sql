@@ -26,10 +26,44 @@ set search_path = ''
 as $$
 declare
   v_request_count integer;
-  v_window_expired boolean;
 begin
-  if p_rate_key is null or p_rate_key !~ '^[0-9a-f]{64}$'
-    or (p_window_seconds, p_max_requests) not in ((60, 4), (86400, 30)) then
+  if p_rate_key is null or p_rate_key !~ '^[0-9a-f]{64}
+    raise exception 'invalid_rate_limit_arguments' using errcode = '22023';
+  end if;
+
+  insert into public.api_rate_limits as current_limit (
+    rate_key,
+    window_started_at,
+    request_count,
+    updated_at
+  )
+  values (p_rate_key, now(), 1, now())
+  on conflict (rate_key) do update
+    set window_started_at = case
+          when current_limit.window_started_at <= now() - pg_catalog.make_interval(secs => p_window_seconds::double precision)
+            then now()
+          else current_limit.window_started_at
+        end,
+        request_count = case
+          when current_limit.window_started_at <= now() - pg_catalog.make_interval(secs => p_window_seconds::double precision)
+            then 1
+          else current_limit.request_count + 1
+        end,
+        updated_at = now()
+  returning request_count into v_request_count;
+
+  delete from public.api_rate_limits
+  where updated_at < now() - interval '2 days';
+
+  return v_request_count <= p_max_requests;
+end;
+$$;
+
+revoke all on function public.consume_marketpulse_analysis_limit(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.consume_marketpulse_analysis_limit(text, integer, integer) to service_role;
+
+    or not ((p_window_seconds = 60 and p_max_requests = 4)
+      or (p_window_seconds = 86400 and p_max_requests = 30)) then
     raise exception 'invalid_rate_limit_arguments' using errcode = '22023';
   end if;
 
