@@ -1,8 +1,94 @@
+import { createHmac } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { analyzePublishedEvent, getStoredPublicAnalysis } from "@/lib/ai/gemini-analysis";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+
+type JsonBodyLimitResult =
+  | { ok: true; value: unknown }
+  | { ok: false; tooLarge: boolean };
+
+async function readLimitedJson(request: NextRequest, maxBytes: number): Promise<JsonBodyLimitResult> {
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { ok: false, tooLarge: true };
+  }
+  if (!request.body) return { ok: false, tooLarge: false };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return { ok: false, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { ok: false, tooLarge: false };
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder().decode(bytes)) as unknown };
+  } catch {
+    return { ok: false, tooLarge: false };
+  }
+}
+
+async function consumeAnalysisRateLimit(request: NextRequest): Promise<"allowed" | "limited" | "unavailable"> {
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceRoleKey || !process.env.NEXT_PUBLIC_SUPABASE_URL) return "unavailable";
+
+  const requesterAddress =
+    request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+
+  if (!requesterAddress) return "unavailable";
+
+  try {
+    const admin = createAdminClient();
+    const limits = [
+      { windowSeconds: 60, maxRequests: 4 },
+      { windowSeconds: 86_400, maxRequests: 30 },
+    ];
+
+    for (const limit of limits) {
+      const rateKey = createHmac("sha256", serviceRoleKey)
+        .update(`marketpulse:analysis:${limit.windowSeconds}:${requesterAddress}`)
+        .digest("hex");
+
+      const { data, error } = await admin.rpc("consume_marketpulse_analysis_limit", {
+        p_rate_key: rateKey,
+        p_window_seconds: limit.windowSeconds,
+        p_max_requests: limit.maxRequests,
+      });
+
+      if (error) return "unavailable";
+      if (data !== true) return "limited";
+    }
+
+    return "allowed";
+  } catch {
+    return "unavailable";
+  }
+}
 
 export async function POST(request: NextRequest) {
   if (!process.env.GEMINI_API_KEY) {
@@ -12,23 +98,33 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const contentLength = Number(request.headers.get("content-length") ?? "0");
-  if (contentLength > 2_048) {
-    return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
+  const parsed = await readLimitedJson(request, 2_048);
+  if (!parsed.ok) {
+    return NextResponse.json(
+      { error: parsed.tooLarge ? "Request body is too large." : "A valid JSON body is required." },
+      { status: parsed.tooLarge ? 413 : 400, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "A valid JSON body is required." }, { status: 400 });
-  }
-
-  const eventId = typeof body === "object" && body !== null && "eventId" in body
-    ? body.eventId
+  const eventId = typeof parsed.value === "object" && parsed.value !== null && "eventId" in parsed.value
+    ? parsed.value.eventId
     : null;
   if (typeof eventId !== "string" || eventId.length < 1 || eventId.length > 512) {
     return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
+  }
+
+  const rateLimit = await consumeAnalysisRateLimit(request);
+  if (rateLimit === "limited") {
+    return NextResponse.json(
+      { error: "Analysis request limit reached. Try again later." },
+      { status: 429, headers: { "Cache-Control": "no-store", "Retry-After": "60" } },
+    );
+  }
+  if (rateLimit === "unavailable") {
+    return NextResponse.json(
+      { error: "Analysis protection is unavailable. Please try again later." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   try {
