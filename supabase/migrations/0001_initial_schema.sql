@@ -191,7 +191,7 @@ begin
   new.updated_at = now();
   return new;
 end;
-$;
+$$;
 revoke all on function public.set_updated_at() from public, anon, authenticated;
 
 drop trigger if exists user_profiles_set_updated_at on public.user_profiles;
@@ -229,7 +229,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
