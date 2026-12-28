@@ -14,6 +14,7 @@ This document records the deployment configuration. It does not mean the applica
    - \`0005_ofac_recent_actions_source.sql\`
    - \`0006_research_notes.sql\`
    - \`0007_treasury_yield_source.sql\`
+   - \`0008_beta_feedback.sql\`
 4. Enable email/password authentication.
 5. Add the production site URL and sign-in callback URLs to Supabase Auth URL configuration.
 6. Confirm RLS is enabled on user-owned tables.
