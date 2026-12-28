@@ -1,20 +1,53 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { validateFeedback } from "@/lib/feedback-validation";
 
 export const dynamic = "force-dynamic";
 
-export async function POST(request: NextRequest) {
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(contentLength) && contentLength > 20_000) {
-    return NextResponse.json({ error: "Feedback request exceeds the 20 KB limit." }, { status: 413 });
+const MAX_BODY_BYTES = 20_000;
+
+async function readLimitedJson(request: NextRequest): Promise<unknown> {
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_BODY_BYTES) {
+    throw new Error("body_too_large");
+  }
+  if (!request.body) throw new Error("invalid_json");
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        throw new Error("body_too_large");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
 
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
+export async function POST(request: NextRequest) {
   let payload: unknown;
   try {
-    payload = await request.json();
-  } catch {
+    payload = await readLimitedJson(request);
+  } catch (error) {
+    if (error instanceof Error && error.message === "body_too_large") {
+      return NextResponse.json({ error: "Feedback request exceeds the 20 KB limit." }, { status: 413 });
+    }
     return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
 
@@ -30,30 +63,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Sign in to submit beta feedback." }, { status: 401 });
     }
 
-    if (process.env.SUPABASE_SERVICE_ROLE_KEY) {
-      const admin = createAdminClient();
-      const { count, error: rateError } = await admin
-        .from("beta_feedback")
-        .select("id", { count: "exact", head: true })
-        .eq("user_id", data.user.id)
-        .gte("created_at", new Date(Date.now() - 60_000).toISOString());
-
-      if (rateError) {
-        return NextResponse.json({ error: "Feedback could not be submitted right now." }, { status: 503 });
-      }
-      if ((count ?? 0) >= 1) {
-        return NextResponse.json({ error: "Please wait one minute before submitting more feedback." }, { status: 429 });
-      }
-    }
-
-    const { error } = await supabase.from("beta_feedback").insert({
-      user_id: data.user.id,
-      event_id: feedback.eventId,
-      category: feedback.category,
-      rating: feedback.rating,
-      message: feedback.message,
+    const { error } = await supabase.rpc("submit_beta_feedback", {
+      p_category: feedback.category,
+      p_rating: feedback.rating,
+      p_message: feedback.message,
+      p_event_id: feedback.eventId,
     });
 
+    if (error?.message.includes("rate_limited")) {
+      return NextResponse.json({ error: "Please wait one minute before submitting more feedback." }, { status: 429 });
+    }
     if (error?.code === "23503") {
       return NextResponse.json({ error: "The selected event is not yet stored. Submit feedback without linking the event." }, { status: 409 });
     }
