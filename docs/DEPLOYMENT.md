@@ -1,73 +1,109 @@
-# Deployment and Live-Environment Checklist
+# Deployment and live-environment checklist
 
-This document records the deployment configuration. It does not mean the application has already been deployed or that provider credentials are configured.
+This document describes how to configure and verify MarketPulse. A GitHub repository homepage value pointing to a Vercel hostname is not proof of a healthy production deployment.
 
-## 1. Create the Supabase project
+## 1. Hosting
 
-1. Create a Supabase project in the intended production region.
-2. Copy the project URL, publishable key and service-role key.
-3. Apply migrations in numerical order:
-   - \`0001_initial_schema.sql\`
-   - \`0002_event_time_precision.sql\`
-   - \`0003_ai_analysis_idempotency.sql\`
-   - \`0004_state_department_source.sql\`
-   - \`0005_ofac_recent_actions_source.sql\`
-   - \`0006_research_notes.sql\`
-   - \`0007_treasury_yield_source.sql\`
-   - \`0008_beta_feedback.sql\`
-4. Enable email/password authentication.
-5. Add the production site URL and sign-in callback URLs to Supabase Auth URL configuration.
-6. Confirm RLS is enabled on user-owned tables.
+The hostname currently recorded in GitHub repository metadata is:
 
-## 2. Configure Vercel
+`https://marketpulse-rouge-ten.vercel.app`
 
-Import \`Charles98-deg/marketpulse\` into Vercel using the Next.js preset and repository root.
+In Vercel, confirm the project is linked to `Charles98-deg/marketpulse`, the production branch is `main`, and the deployment for the intended commit is marked **Ready**. A custom domain is optional for the first controlled beta.
 
-Set these environment variables:
+Use Node.js 22. The repository uses Next.js 15 and the committed npm lockfile. Vercel should install with `npm ci` and build with `npm run build`.
+
+## 2. Create and migrate Supabase
+
+Create a dedicated Supabase project for MarketPulse. Do not connect production to a development or unrelated project.
+
+Apply these SQL migrations in numeric order using the Supabase SQL Editor or the linked Supabase CLI:
+
+1. `supabase/migrations/0001_initial_schema.sql`
+2. `supabase/migrations/0002_event_time_precision.sql`
+3. `supabase/migrations/0003_ai_analysis_idempotency.sql`
+4. `supabase/migrations/0004_state_department_source.sql`
+5. `supabase/migrations/0005_ofac_recent_actions_source.sql`
+6. `supabase/migrations/0006_research_notes.sql`
+7. `supabase/migrations/0007_treasury_yield_source.sql`
+8. `supabase/migrations/0008_beta_feedback.sql`
+
+After applying them, verify all eight are present in the Supabase migration history. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function.
+
+Configure Supabase Auth:
+- Site URL: the production HTTPS origin.
+- Redirect URL: `https://marketpulse-rouge-ten.vercel.app/auth/callback`.
+- Add only the production and required preview redirect origins.
+- Configure a verified sender and production SMTP provider before inviting public users. Test confirmation and password-recovery email delivery.
+
+## 3. Vercel Production environment
+
+Set these values in the Vercel **Production** environment. Add them to Preview only when a preview deployment needs to connect to a separate test project.
 
 | Variable | Required | Purpose |
-|---|---|---|
-| \`NEXT_PUBLIC_SUPABASE_URL\` | Yes | Supabase project URL |
-| \`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY\` | Yes | Browser-safe Supabase key |
-| \`SUPABASE_SERVICE_ROLE_KEY\` | Yes | Server-only ingestion and public analysis persistence |
-| \`MARKETPULSE_INGESTION_SECRET\` | Yes | Protects the ingestion endpoint |
-| \`BEA_API_KEY\` | Yes for BEA API series | BEA Personal Income and Outlays series |
-| \`GEMINI_API_KEY\` | Yes for AI analysis | Server-side event interpretation |
-| \`BLS_REGISTRATION_KEY\` | Optional | Higher BLS API quota |
+|---|---:|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Browser-safe Supabase publishable key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side database writes, health checks and account deletion |
+| `MARKETPULSE_INGESTION_SECRET` | Yes | Protects the source-ingestion endpoint |
+| `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
+| `BEA_API_KEY` | Yes | BEA PCE price-index series |
+| `BLS_REGISTRATION_KEY` | Optional | Higher BLS API quota |
 
-Never prefix service-role, ingestion or AI secrets with \`NEXT_PUBLIC_\`.
+Use a unique, high-entropy ingestion secret. The service-role key, Gemini key and ingestion secret must never be prefixed with `NEXT_PUBLIC_`, committed to source control or exposed in browser code. Configure values through the Vercel project settings, then redeploy production so the new values are loaded.
 
-Deploy a preview first and verify the build before promoting to production.
+## 4. GitHub Actions secrets
 
-## 3. Configure scheduled ingestion
+In the GitHub repository's Actions secrets, set:
 
-In the GitHub repository, add Actions secrets:
+- `MARKETPULSE_BASE_URL`: the confirmed production HTTPS origin, without a trailing slash.
+- `MARKETPULSE_INGESTION_SECRET`: exactly the same value as the Vercel server environment variable.
 
-- \`MARKETPULSE_BASE_URL\` — the production Vercel origin, without a trailing slash.
-- \`MARKETPULSE_INGESTION_SECRET\` — exactly the same secret configured in Vercel.
+The scheduled workflow calls `POST /api/ingest` every 15 minutes. Schedule execution is best-effort and can be delayed. The app must continue to show measured source freshness rather than promising guaranteed real-time delivery.
 
-The scheduled workflow calls \`POST /api/ingest\` every 15 minutes. GitHub Actions schedule timing is best-effort and may be delayed. The UI must continue to show actual source check times and must not promise guaranteed real-time delivery.
+Run **MarketPulse ingestion** manually once. Confirm successful writes in `events`, `event_sources`, `event_revisions` and `source_health`. Run it again and verify idempotency.
 
-## 4. Live smoke tests
+## 5. Release verification
 
-After deployment, verify:
+After Vercel reports the production deployment as Ready, run:
 
-- \`/\` loads at desktop and mobile widths.
-- \`/api/events\` returns source-attributed events and source health.
-- \`/api/economic-data\` returns dated BLS observations.
-- \`/api/market-context\` returns dated daily Treasury yields, or an explicit unavailable state.
-- \`/api/ingest\` rejects requests without the ingestion secret and accepts an authorised request.
-- Sign-up, sign-in and sign-out work.
-- A signed-in user can add and remove a watchlist symbol.
-- A signed-in user can save and unsave an event.
-- A signed-in user can create, update and delete a private research note.
-- A signed-in user can permanently delete their account; verify associated watchlists, saved events, private notes and beta feedback are cascade-deleted.
-- A signed-in user can submit beta feedback and the record appears in the private `beta_feedback` table.
-- Gemini analysis works when configured, respects verification limits, and clearly reports whether it was persisted.
-- Headline-only OFAC records do not expose the AI analysis action.
-- The GitHub scheduled ingestion workflow completes successfully.
-- Source failures appear as unavailable or partial, not as an empty healthy feed.
+```bash
+npm ci
+npm run release:smoke -- https://marketpulse-rouge-ten.vercel.app
+```
 
-## 5. Beta launch gate
+The smoke test verifies the homepage, readiness endpoint, source feed, BLS dataset, Treasury context, completed Legal pages and unauthenticated ingestion rejection. The same test is available as a manually triggered GitHub Actions workflow named **MarketPulse live smoke tests**. Set the `MARKETPULSE_BASE_URL` GitHub Actions secret before running it.
 
-Do not announce a public beta until the live smoke tests pass, database migrations are confirmed, secret handling is reviewed, the data-delay limitations are visible to users, and the operator identity, privacy contact, effective date and governing jurisdiction placeholders in the Privacy and Terms pages have been completed and legally reviewed.
+The readiness endpoint requires:
+- Supabase auth configuration.
+- A working database connection.
+- The beta-feedback migration.
+- Gemini and BEA API keys.
+- The ingestion secret and server-side service-role key.
+
+It reports missing configuration without exposing secret values. It does not prove email delivery, RLS isolation or account deletion; those still require the manual tests below.
+
+## 6. Manual acceptance tests
+
+Use two disposable test accounts:
+
+- Complete registration, email confirmation, sign-in, sign-out and password recovery.
+- Add/remove a watchlist instrument.
+- Save/unsave an event.
+- Create, edit and delete a private research note.
+- Submit beta feedback; verify the record exists and that a user cannot read another user's feedback.
+- Verify a user cannot read or modify another user's notes or workspace data.
+- Delete one disposable account and verify all of its related personal records cascade-delete.
+- Confirm authenticated ingestion writes provider records and unauthenticated ingestion returns HTTP 401.
+- Confirm source outages display as unavailable/partial rather than a healthy empty feed.
+- Request Gemini analysis on a real published event and review evidence, uncertainty and usage limits.
+- Review Vercel, Supabase and AI-provider logs after the first beta session.
+
+## 7. Data scope and legal launch gate
+
+The current beta uses official primary-source events, daily Treasury yield context and display-only chart embeds. It does not ingest or redistribute licensed intraday quotes. That limitation is explicit in the product. A separate commercial data licence is not required for this limited beta unless the product begins redistributing provider price data or advertising real-time quote functionality.
+
+The Privacy and Terms pages contain operator placeholders. Before public launch, replace them with the operator's approved legal name, monitored privacy/support contact, effective date and governing jurisdiction. Have the policy and terms reviewed for the actual operator, user markets, data processing and third-party services. Do not publish the placeholders or invent identity/jurisdiction details.
+
+## Launch gate
+
+Do not announce the public beta until the production deployment is verified, all required environment variables and migrations are in place, source ingestion is writing successfully, legal pages contain approved details, the live smoke workflow passes, and manual authentication/RLS/account-deletion tests are complete.
