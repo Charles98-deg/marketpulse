@@ -15,7 +15,7 @@
 - [x] A production readiness endpoint reports database, auth, feedback-schema, AI rate-limit schema, AI, BEA and ingestion configuration without exposing secret values.
 - [x] Public AI analysis has atomic per-IP limits of 4 requests per minute and 30 per day; only keyed hashes are stored.
 - [x] A repeatable production smoke-test script and manual GitHub Actions workflow are provided.
-- [x] CI passed on the current release commit (`2cf474992a7fa6e7d6f297779117add45af7bcb9`, run `52296135969`): dependency audit, TypeScript check, lint, tests, release-script syntax and production build.
+- [x] CI passed on commit `c44c38284d287d4ad3ad6958def86e626484deba` (run `52305639223`): dependency audit, TypeScript check, lint, tests, release-script syntax and production build.
 - [ ] Run the live smoke tests against the production URL after all provider secrets are configured.
 
 ## 2. Hosting and domain
