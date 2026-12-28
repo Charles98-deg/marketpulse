@@ -33,5 +33,7 @@ jobs:
         run: npm run lint
       - name: Tests
         run: npm test
+      - name: Check release smoke-test syntax
+        run: node --check scripts/release-smoke.mjs
       - name: Production build
         run: npm run build
