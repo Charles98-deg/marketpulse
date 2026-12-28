@@ -8,11 +8,12 @@
 ## 1. Application and release engineering
 
 - [x] Core event-intelligence application, source adapters, event details, source provenance, watchlist, saved events, private notes, account deletion and beta feedback are in the repository.
-- [x] Database migrations are versioned through `0008_beta_feedback.sql`.
+- [x] Database migrations are versioned through `0009_ai_analysis_rate_limits.sql`.
 - [x] CI includes dependency audit, type-check, lint, tests and production build.
 - [x] CI uses `npm ci` against the committed lockfile.
 - [x] Baseline security response headers are configured.
-- [x] A production readiness endpoint reports database, auth, feedback-schema, AI, BEA and ingestion configuration without exposing secret values.
+- [x] A production readiness endpoint reports database, auth, feedback-schema, AI rate-limit schema, AI, BEA and ingestion configuration without exposing secret values.
+- [x] Public AI analysis has atomic per-IP limits of 4 requests per minute and 30 per day; only keyed hashes are stored.
 - [x] A repeatable production smoke-test script and manual GitHub Actions workflow are provided.
 - [ ] Final CI run passes on the final release commit.
 - [ ] Run the live smoke tests against the production URL.
@@ -39,11 +40,12 @@ Create a Supabase project and apply the eight SQL migrations in order:
 6. `supabase/migrations/0006_research_notes.sql`
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
+9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
 
 Use the Supabase SQL Editor or the Supabase CLI after linking the intended project. Review the SQL against the target project before applying it. Do not apply production migrations to an unrelated project.
 
 Then:
-- [ ] Confirm the eight migrations completed successfully.
+- [ ] Confirm all nine migrations completed successfully.
 - [ ] Confirm RLS is enabled on all user-owned tables.
 - [ ] Set the Supabase Site URL to the production URL.
 - [ ] Add the production auth callback URL: `https://marketpulse-rouge-ten.vercel.app/auth/callback`.
@@ -89,7 +91,7 @@ Then:
 - [x] Intraday widgets are presentation-only; they are not treated as licensed programmatic price evidence.
 - [x] Daily Treasury yield context is labelled as daily macro context, not intraday quotes.
 - [ ] Confirm the BEA key works and the PCE series endpoint returns current observations.
-- [ ] Confirm Gemini requests succeed and the model's analysis is reviewed against real events.
+- [ ] Confirm Gemini requests succeed, rate limits (4/minute and 30/day per IP) return HTTP 429 when exceeded, and the model's analysis is reviewed against real events.
 - [ ] Keep the current market-data licensing limitation visible. A licensed intraday feed is **not required** for the limited beta as currently scoped, provided the app does not claim to show programmatic live quotes or verified intraday market reaction. It becomes a blocker before selling or redistributing such data.
 
 ## 7. Legal and public-facing information
