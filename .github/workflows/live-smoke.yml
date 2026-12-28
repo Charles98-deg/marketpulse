@@ -1,0 +1,27 @@
+name: MarketPulse live smoke tests
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Verify production deployment
+        env:
+          MARKETPULSE_BASE_URL: ${{ secrets.MARKETPULSE_BASE_URL }}
+        run: |
+          if [[ -z "$MARKETPULSE_BASE_URL" ]]; then
+            echo "Missing GitHub Actions secret MARKETPULSE_BASE_URL."
+            exit 1
+          fi
+          npm run release:smoke -- "$MARKETPULSE_BASE_URL"
