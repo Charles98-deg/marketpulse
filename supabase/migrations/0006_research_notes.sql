@@ -19,22 +19,22 @@ alter table public.research_notes enable row level security;
 drop policy if exists "Users can read own research notes" on public.research_notes;
 create policy "Users can read own research notes"
   on public.research_notes for select
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can create own research notes" on public.research_notes;
 create policy "Users can create own research notes"
   on public.research_notes for insert
-  with check (auth.uid() = user_id);
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can update own research notes" on public.research_notes;
 create policy "Users can update own research notes"
   on public.research_notes for update
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 drop policy if exists "Users can delete own research notes" on public.research_notes;
 create policy "Users can delete own research notes"
   on public.research_notes for delete
-  using (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id);
 
 grant select, insert, update, delete on public.research_notes to authenticated;
