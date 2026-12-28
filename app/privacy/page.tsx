@@ -18,7 +18,7 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Account information:</strong> email address and account identifier used by Supabase authentication.</li>
         <li><strong>Workspace information:</strong> watchlist selections, saved event references, private research notes and beta feedback submissions you create.</li>
-        <li><strong>Service information:</strong> event-source requests, timestamps, error information and basic operational logs required to operate and secure the service. For AI abuse prevention, MarketPulse stores a keyed hash of the requester network address for short-lived usage limits; the application rate-limit table does not store raw IP addresses. Hosting and infrastructure providers may process network identifiers in their own operational logs.</li>
+        <li><strong>Service information:</strong> event-source requests, timestamps, error information and basic operational logs required to operate and secure the service. For AI abuse prevention, MarketPulse stores a keyed hash of the requester network address for short-lived usage limits; the application rate-limit table does not store raw IP addresses. Expired keyed entries older than two days are pruned when the rate limiter next runs. Hosting and infrastructure providers may process network identifiers in their own operational logs.</li>
         <li><strong>Public source information:</strong> official economic releases, government statements, sanctions notices and daily Treasury yield observations.</li>
       </ul>
 
