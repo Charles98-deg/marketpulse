@@ -30,7 +30,7 @@ No Vercel administration connection is available to this build session, so the V
 
 ## 3. Supabase project, database and authentication
 
-Create a Supabase project and apply the eight SQL migrations in order:
+Create a Supabase project and apply the nine SQL migrations in order:
 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_event_time_precision.sql`
