@@ -12,7 +12,7 @@ MarketPulse is prepared for Supabase using the current Next.js App Router SSR pa
 - `app/auth/callback/route.ts`: exchanges the email confirmation code for a session.
 - `app/account/`: authenticated account page, personal watchlist editor and saved-event list.
 - `app/api/watchlist` and `app/api/saved-events`: authenticated, RLS-protected personal data APIs.
-- `supabase/migrations/0001_initial_schema.sql`: initial schema, indexes, profile creation trigger and row-level security policies.
+- `supabase/migrations/0001_initial_schema.sql` through `0009_ai_analysis_rate_limits.sql`: schema, indexes, profile creation trigger, row-level security, private feedback and server-enforced AI rate limits.
 
 The public research terminal does not require an account. Authentication is intended for personal features such as watchlists and saved events.
 
@@ -38,6 +38,8 @@ Do not commit real environment files or secrets.
 | `market_snapshots` | Timestamped instrument quotes and delay metadata |
 | `ai_analyses` | Versioned analysis with evidence references |
 | `source_health` | Append-only provider health checks |
+| `beta_feedback` | Private user feedback with atomic per-user submission limits |
+| `api_rate_limits` | Short-lived keyed hashes for public AI endpoint rate limits |
 | `user_profiles` | Per-user preferences |
 | `watchlists` / `watchlist_instruments` | Personal instrument lists |
 | `saved_events` | Per-user saved event references |
@@ -50,6 +52,8 @@ Do not commit real environment files or secrets.
 - Users can read and mutate only their own profile, watchlists, watchlist instruments and saved events.
 - AI analysis rows are readable when public or owned by the authenticated user.
 - The initial migration does not create a public write policy for any ingestion-owned table.
+- Migration 0008 exposes feedback submission only through a signed-in, atomic rate-limited RPC; feedback is not readable by browser roles.
+- Migration 0009 stores keyed hashes of requester IPs and exposes its atomic AI rate-limit function only to `service_role`.
 
 ## Apply the migration
 
