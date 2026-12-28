@@ -26,8 +26,9 @@ Apply these SQL migrations in numeric order using the Supabase SQL Editor or the
 6. `supabase/migrations/0006_research_notes.sql`
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
+9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
 
-After applying them, verify all eight are present in the Supabase migration history. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function.
+After applying them, verify all eight are present in the Supabase migration history. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
 
 Configure Supabase Auth:
 - Site URL: the production HTTPS origin.
@@ -76,7 +77,7 @@ The smoke test verifies the homepage, readiness endpoint, source feed, BLS datas
 The readiness endpoint requires:
 - Supabase auth configuration.
 - A working database connection.
-- The beta-feedback migration.
+- The beta-feedback and AI rate-limit migrations.
 - Gemini and BEA API keys.
 - The ingestion secret and server-side service-role key.
 
