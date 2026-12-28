@@ -20,9 +20,49 @@ create index if not exists beta_feedback_category_idx
 
 alter table public.beta_feedback enable row level security;
 
-drop policy if exists "Users can submit beta feedback" on public.beta_feedback;
-create policy "Users can submit beta feedback"
-  on public.beta_feedback for insert
-  with check (auth.uid() = user_id);
+-- Feedback is submitted only through the authenticated, rate-limited RPC.
+-- No browser role receives direct table access or a read policy.
+revoke all on public.beta_feedback from anon, authenticated;
 
-grant insert on public.beta_feedback to authenticated;
+create or replace function public.submit_beta_feedback(
+  p_category text,
+  p_rating smallint,
+  p_message text,
+  p_event_id text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_feedback_id uuid;
+begin
+  if v_user_id is null then
+    raise exception 'authentication_required' using errcode = '28000';
+  end if;
+
+  -- Serialize submissions per user so concurrent requests cannot bypass
+  -- the one-feedback-per-minute rule.
+  perform pg_advisory_xact_lock(hashtextextended(v_user_id::text, 0));
+
+  if exists (
+    select 1
+    from public.beta_feedback
+    where user_id = v_user_id
+      and created_at >= now() - interval '1 minute'
+  ) then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+
+  insert into public.beta_feedback (user_id, event_id, category, rating, message)
+  values (v_user_id, p_event_id, p_category, p_rating, p_message)
+  returning id into v_feedback_id;
+
+  return v_feedback_id;
+end;
+$$;
+
+revoke all on function public.submit_beta_feedback(text, smallint, text, text) from public, anon, service_role;
+grant execute on function public.submit_beta_feedback(text, smallint, text, text) to authenticated;
