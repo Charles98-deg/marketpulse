@@ -50,6 +50,12 @@ try {
   console.log(`PASS event feed shape (${feed.events.length} events, ${feed.sources.length} sources)`);
 
   await expectStatus("/api/economic-data");
+  const beaResponse = await expectStatus("/api/bea-pce");
+  const bea = await beaResponse.json();
+  if (!Array.isArray(bea.series) || bea.series.length < 2) {
+    throw new Error("/api/bea-pce: expected headline and core PCE series.");
+  }
+  console.log("PASS BEA headline and core PCE series are returned");
   await expectStatus("/api/market-context");
 
   for (const path of ["/privacy", "/terms"]) {
