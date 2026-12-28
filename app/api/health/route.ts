@@ -37,6 +37,7 @@ export async function GET() {
     auth: supabaseUrl && publishableKey ? "configured" as CheckState : "not_configured" as CheckState,
     database,
     feedbackSchema,
+    analysisRateLimit,
     gemini: process.env.GEMINI_API_KEY ? "configured" as CheckState : "not_configured" as CheckState,
     beaApi: process.env.BEA_API_KEY ? "configured" as CheckState : "not_configured" as CheckState,
     ingestion: process.env.MARKETPULSE_INGESTION_SECRET && serviceRoleKey
