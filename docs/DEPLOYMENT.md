@@ -10,11 +10,11 @@ The hostname currently recorded in GitHub repository metadata is:
 
 In Vercel, confirm the project is linked to `Charles98-deg/marketpulse`, the production branch is `main`, and the deployment for the intended commit is marked **Ready**. A custom domain is optional for the first controlled beta.
 
-Use Node.js 22. The repository uses Next.js 15 and the committed npm lockfile. Vercel should install with `npm ci` and build with `npm run build`.
+Use Node.js 22. The Vercel project runtime is set to 22.x; the repository uses Next.js 15 and the committed npm lockfile. Vercel should install with `npm ci` and build with `npm run build`.
 
 ## 2. Create and migrate Supabase
 
-Create a dedicated Supabase project for MarketPulse. Do not connect production to a development or unrelated project.
+A dedicated Supabase project for MarketPulse is provisioned. Do not connect production to a development or unrelated project.
 
 Apply these SQL migrations in numeric order using the Supabase SQL Editor or the linked Supabase CLI:
 
@@ -27,8 +27,9 @@ Apply these SQL migrations in numeric order using the Supabase SQL Editor or the
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
 9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
+10. `supabase/migrations/0010_research_notes_rls_performance.sql`
 
-After applying them, verify all nine are present in the Supabase migration history. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
+The dedicated MarketPulse project is provisioned in `ap-south-1`; all ten migrations are applied and recorded in its migration history. Verify RLS remains enabled on all user-owned tables. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
 
 Configure Supabase Auth:
 - Site URL: the production HTTPS origin.
