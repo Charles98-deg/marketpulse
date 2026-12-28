@@ -38,8 +38,8 @@ The media desk links to official Bloomberg Television, Bloomberg Radio and CNBC 
 - Tailwind CSS
 - Lucide icons
 - Supabase/PostgreSQL schema, RLS policies, SSR auth, personal watchlists, saved events and private research notes (project connection pending)
-- Server-side Gemini event interpretation with source-verification constraints and optional persistent analysis history (API key required)
-- Vercel deployment (planned)
+- Server-side Gemini event interpretation with source-verification constraints, atomic per-IP usage limits (4/minute and 30/day) and optional persistent analysis history (API key required)
+- Vercel production hostname recorded in repository metadata; live deployment verification pending
 
 ## Local development
 
