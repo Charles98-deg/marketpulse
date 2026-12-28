@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/Charles98-deg/marketpulse  
 **Vercel hostname recorded in GitHub repository metadata:** https://marketpulse-rouge-ten.vercel.app  
-**Current verified code state:** CI passed on the December 28, 2026 code changes before the production-readiness additions in this commit series. Re-run CI on the final commit before launch.  
+**Current verified code state:** CI is run on every push to `main`. The final release commit must pass all CI steps before launch.  
 **Important:** A repository homepage URL is not proof that a current Vercel deployment is healthy. Run the release smoke workflow after the domain and environment are configured.
 
 ## 1. Application and release engineering
