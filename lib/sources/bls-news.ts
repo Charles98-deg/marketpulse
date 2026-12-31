@@ -1,3 +1,4 @@
+import { blsProxyHeaders, blsProxyUrl } from "@/lib/sources/bls-proxy";
 export const BLS_NEWS_FEEDS = [
   {
     id: "bls-cpi-atom",
@@ -125,9 +126,13 @@ export function parseBlsAtomFeed(
 async function fetchOneFeed(
   feed: (typeof BLS_NEWS_FEEDS)[number],
 ): Promise<{ source: BlsNewsSourceStatus; announcements: BlsNewsAnnouncement[] }> {
-  const response = await fetch(feed.url, {
-    headers: { Accept: "application/atom+xml, application/xml;q=0.9, */*;q=0.8" },
-    signal: AbortSignal.timeout(12_000),
+  const proxyUrl = blsProxyUrl(feed.key);
+  const response = await fetch(proxyUrl ?? feed.url, {
+    headers: {
+      Accept: "application/atom+xml, application/xml;q=0.9, */*;q=0.8",
+      ...(proxyUrl ? blsProxyHeaders() : {}),
+    },
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!response.ok) {
