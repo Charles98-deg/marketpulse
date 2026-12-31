@@ -108,7 +108,7 @@ describe("BLS economic data adapter", () => {
       "observation_date,CPIAUCSL,UNRATE,PAYEMS",
       "2024-01-01,308.0,3.7,157000",
       "2026-11-01,324.5,4.2,159000",
-    ].join("\\n");
+    ].join("\n");
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(new Response("{}", { status: 503 }))
       .mockResolvedValueOnce(new Response(fredCsv, {
