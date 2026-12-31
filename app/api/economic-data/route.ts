@@ -15,6 +15,7 @@ export async function GET() {
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown BLS connector error.";
+    console.warn("[MarketPulse BLS economic-data adapter]", message);
     return NextResponse.json(
       {
         source: {
