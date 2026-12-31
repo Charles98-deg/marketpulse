@@ -45,13 +45,13 @@ Set these values in the Vercel **Production** environment. Add them to Preview o
 |---|---:|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Browser-safe Supabase publishable key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Required for private workspace, feedback, AI persistence and account deletion | Server-side only; source ingestion runs through the protected Supabase Edge Function |
+| `SUPABASE_SERVICE_ROLE_KEY` | Not required by Vercel runtime | The protected Supabase Edge Function uses project-side service credentials for ingestion, rate limiting, analysis persistence and account deletion |
 | `MARKETPULSE_INGESTION_SECRET` | Yes | Protects the source-ingestion Edge Function via a stored SHA-256 verifier |\n| `CRON_SECRET` | Yes | Same value; authorizes the daily Vercel Cron request |
 | `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
 | `BEA_API_KEY` | Optional | Direct BEA PCE API; FRED secondary fallback works without it |
 | `BLS_REGISTRATION_KEY` | Optional | Higher BLS API quota |
 
-Use a unique, high-entropy ingestion secret. The service-role key, Gemini key, ingestion secret and Cron secret must never be prefixed with `NEXT_PUBLIC_`, committed to source control or exposed in browser code. Configure values through the Vercel project settings, then redeploy production so the new values are loaded.
+Use a unique, high-entropy ingestion secret. The Gemini key, ingestion secret and Cron secret must never be prefixed with `NEXT_PUBLIC_`, committed to source control or exposed in browser code. The Vercel runtime does not need a Supabase service-role key. Configure values through the Vercel project settings, then redeploy production so the new values are loaded.
 
 ## 4. GitHub Actions secrets
 
