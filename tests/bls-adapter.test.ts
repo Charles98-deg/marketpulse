@@ -87,19 +87,44 @@ describe("BLS economic data adapter", () => {
     expect(JSON.parse(String(options?.body)).registrationkey).toBe("test-registration-key");
   });
 
-  it("rejects an unsuccessful BLS API response", async () => {
-    mockBlsResponse({ status: "REQUEST_NOT_PROCESSED", message: ["Invalid series ID"] });
+  it("uses the FRED fallback when BLS rejects a configured series", async () => {
+    const fredCsv = [
+      "observation_date,CPIAUCSL,UNRATE,PAYEMS",
+      "2026-11-01,324.5,4.2,159000",
+    ].join("\n");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        status: "REQUEST_NOT_PROCESSED",
+        message: ["Invalid series ID"],
+      }), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(fredCsv, { status: 200, headers: { "Content-Type": "text/csv" } }));
+    vi.stubGlobal("fetch", fetchMock);
 
-    await expect(fetchBlsDataset()).rejects.toThrow("Invalid series ID");
+    const dataset = await fetchBlsDataset();
+
+    expect(dataset.source.publisher).toContain("FRED");
+    expect(dataset.series[0].latest?.value).toBe(324.5);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it("rejects a response that omits one of the configured series", async () => {
-    mockBlsResponse({
-      status: "REQUEST_SUCCEEDED",
-      Results: [{ series: validPayload.Results[0].series.slice(0, 2) }],
-    });
+  it("uses the FRED fallback when BLS omits one configured series", async () => {
+    const fredCsv = [
+      "observation_date,CPIAUCSL,UNRATE,PAYEMS",
+      "2026-11-01,324.5,4.2,159000",
+    ].join("\n");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        status: "REQUEST_SUCCEEDED",
+        Results: [{ series: validPayload.Results[0].series.slice(0, 2) }],
+      }), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(fredCsv, { status: 200, headers: { "Content-Type": "text/csv" } }));
+    vi.stubGlobal("fetch", fetchMock);
 
-    await expect(fetchBlsDataset()).rejects.toThrow("missing series CES0000000001");
+    const dataset = await fetchBlsDataset();
+
+    expect(dataset.source.publisher).toContain("FRED");
+    expect(dataset.series[2].latest?.value).toBe(159000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
 
