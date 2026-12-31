@@ -60,7 +60,7 @@ Deno.serve(async (request: Request) => {
       !("seriesid" in payload) || !Array.isArray(payload.seriesid) ||
       !payload.seriesid.every((id) => ["CUSR0000SA0", "LNS14000000", "CES0000000001"].includes(String(id))) ||
       !("startyear" in payload) || !/^\d{4}$/.test(String(payload.startyear)) ||
-      !("endyear" in payload) || !/^\\d{4}$/.test(String(payload.endyear))
+      !("endyear" in payload) || !/^\d{4}$/.test(String(payload.endyear))
     ) {
       return Response.json({ error: "Invalid or unsupported BLS series parameters." }, {
         status: 400,
