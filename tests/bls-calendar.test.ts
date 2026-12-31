@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { parseBlsCalendar } from "../lib/sources/bls-calendar";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createBlsScheduleSnapshot, fetchBlsCalendar, parseBlsCalendar } from "../lib/sources/bls-calendar";
 
 const fixture = [
   "BEGIN:VCALENDAR",
@@ -22,6 +22,11 @@ const fixture = [
   "END:VEVENT",
   "END:VCALENDAR",
 ].join("\r\n");
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
 
 describe("BLS release calendar parser", () => {
   it("keeps upcoming events, sorts them and converts Eastern time to UTC", () => {
@@ -58,6 +63,36 @@ describe("BLS release calendar parser", () => {
 
     const releases = parseBlsCalendar(folded, new Date("2027-01-01T00:00:00.000Z"));
     expect(releases[0]?.title).toBe("Employment Situation");
+  });
+
+
+  it("builds the verified 2027 CPI and Employment Situation schedule snapshot", () => {
+    const snapshot = createBlsScheduleSnapshot(new Date("2026-12-31T19:00:00.000Z"));
+
+    expect(snapshot.source.mode).toBe("snapshot");
+    expect(snapshot.source.snapshotVerifiedAt).toBe("2026-12-31");
+    expect(snapshot.releases).toHaveLength(24);
+    expect(snapshot.releases[0]).toMatchObject({
+      id: "bls-employment-2027-01-08",
+      title: "Employment Situation for December 2026",
+      startsAt: "2027-01-08T13:30:00.000Z",
+    });
+    expect(snapshot.releases[1]).toMatchObject({
+      id: "bls-cpi-2027-01-13",
+      title: "Consumer Price Index for December 2026",
+      startsAt: "2027-01-13T13:30:00.000Z",
+    });
+  });
+
+  it("uses the official schedule snapshot when the live BLS calendar is blocked", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", "");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("Forbidden", { status: 403 })));
+
+    const calendar = await fetchBlsCalendar();
+
+    expect(calendar.source.mode).toBe("snapshot");
+    expect(calendar.releases).toHaveLength(24);
   });
 
   it("ignores malformed calendar dates", () => {
