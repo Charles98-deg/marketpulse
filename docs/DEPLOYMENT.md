@@ -27,9 +27,9 @@ Apply these SQL migrations in numeric order using the Supabase SQL Editor or the
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
 9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
-10. `supabase/migrations/0010_research_notes_rls_performance.sql`\n11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`
+10. `supabase/migrations/0010_research_notes_rls_performance.sql`\n11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`\n12. `supabase/migrations/0012_secure_ingestion_verifier.sql`
 
-The dedicated MarketPulse project is provisioned in `ap-south-1`; all eleven migrations are applied and recorded in its migration history. Verify RLS remains enabled on all user-owned tables. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
+The dedicated MarketPulse project is provisioned in `ap-south-1`; all twelve migrations are applied and recorded in its migration history. Verify RLS remains enabled on all user-owned tables. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
 
 Configure Supabase Auth:
 - Site URL: the production HTTPS origin.
