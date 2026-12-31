@@ -24,7 +24,7 @@ type Dataset = {
   source: {
     publisher: string;
     sourceUrl: string;
-    endpointVersion: "v1" | "v2";
+    endpointVersion: "v1" | "v2" | "fred-csv";
     checkedAt: string;
     cacheSeconds: number;
   };
@@ -63,7 +63,7 @@ export function EconomicDataPanel() {
         });
         const payload = await response.json();
         if (!response.ok) {
-          throw new Error(payload?.error?.message ?? "The BLS source is unavailable.");
+          throw new Error(payload?.error?.message ?? "The BLS and FRED sources are unavailable.");
         }
         if (!active) return;
         setState({ status: "ready", dataset: payload as Dataset });
@@ -88,7 +88,7 @@ export function EconomicDataPanel() {
       <div className="panel-header">
         <div>
           <div className="panel-title" id="economic-data-title">Official economic data</div>
-          <div className="panel-meta panel-meta-spaced">BLS observations · monthly series</div>
+          <div className="panel-meta panel-meta-spaced">Monthly BLS-origin series · FRED fallback when direct BLS access is blocked</div>
         </div>
         <div className="economic-source-state">
           {state.status === "ready" ? (
@@ -103,7 +103,7 @@ export function EconomicDataPanel() {
 
       {state.status === "loading" && (
         <div className="economic-state" role="status">
-          <RefreshCw size={15} className="spin-icon" /> Requesting the latest available BLS observations…
+          <RefreshCw size={15} className="spin-icon" /> Requesting the latest available CPI, unemployment and payroll observations…
         </div>
       )}
 
