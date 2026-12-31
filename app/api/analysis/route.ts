@@ -165,7 +165,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "A valid event identifier is required." }, { status: 400 });
   }
 
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
     return NextResponse.json({ error: "Persistent analysis history is not configured." }, { status: 503 });
   }
 
