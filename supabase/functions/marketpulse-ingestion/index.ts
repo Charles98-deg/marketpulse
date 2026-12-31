@@ -241,6 +241,219 @@ async function ingest(): Promise<Response> {
   });
 }
 
+
+async function checkHealth(): Promise<Record<string, boolean>> {
+  if (!admin) return {};
+  const [sources, feedback, rateLimits, workspace, analyses] = await Promise.all([
+    admin.from("sources").select("id", { head: true, count: "exact" }),
+    admin.from("beta_feedback").select("id", { head: true, count: "exact" }),
+    admin.from("api_rate_limits").select("rate_key", { head: true, count: "exact" }),
+    admin.from("research_notes").select("id", { head: true, count: "exact" }),
+    admin.from("ai_analyses").select("id", { head: true, count: "exact" }),
+  ]);
+  return {
+    database: !sources.error,
+    feedbackSchema: !feedback.error,
+    analysisRateLimit: !rateLimits.error,
+    workspaceSchema: !workspace.error,
+    analysisSchema: !analyses.error,
+  };
+}
+
+async function consumeAnalysisLimits(body: Record<string, unknown>): Promise<Response> {
+  if (!admin || !Array.isArray(body.limits) || body.limits.length !== 2) {
+    return Response.json({ error: "Invalid analysis rate-limit request." }, {
+      status: 400,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  for (const item of body.limits) {
+    if (!item || typeof item !== "object") {
+      return Response.json({ error: "Invalid analysis rate-limit entry." }, {
+        status: 400,
+        headers: { ...corsHeaders, "Cache-Control": "no-store" },
+      });
+    }
+    const limit = item as Record<string, unknown>;
+    if (
+      typeof limit.rateKey !== "string" ||
+      typeof limit.windowSeconds !== "number" ||
+      typeof limit.maxRequests !== "number"
+    ) {
+      return Response.json({ error: "Invalid analysis rate-limit parameters." }, {
+        status: 400,
+        headers: { ...corsHeaders, "Cache-Control": "no-store" },
+      });
+    }
+
+    const { data, error } = await admin.rpc("consume_marketpulse_analysis_limit", {
+      p_rate_key: limit.rateKey,
+      p_window_seconds: limit.windowSeconds,
+      p_max_requests: limit.maxRequests,
+    });
+    if (error) {
+      console.error("[MarketPulse ingestion] Analysis rate-limit RPC failed.", error.message);
+      return Response.json({ error: "Analysis rate limiting is unavailable." }, {
+        status: 503,
+        headers: { ...corsHeaders, "Cache-Control": "no-store" },
+      });
+    }
+    if (data !== true) {
+      return Response.json({ allowed: false }, {
+        headers: { ...corsHeaders, "Cache-Control": "no-store" },
+      });
+    }
+  }
+
+  return Response.json({ allowed: true }, {
+    headers: { ...corsHeaders, "Cache-Control": "no-store" },
+  });
+}
+
+async function storeAnalysis(body: Record<string, unknown>): Promise<Response> {
+  if (!admin || !body.event || typeof body.event !== "object" || !body.analysis || typeof body.analysis !== "object") {
+    return Response.json({ error: "Invalid analysis persistence request." }, {
+      status: 400,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  const event = body.event as Record<string, unknown>;
+  const analysis = body.analysis as Record<string, unknown>;
+  const source = analysis.source && typeof analysis.source === "object"
+    ? analysis.source as Record<string, unknown>
+    : {};
+  const eventId = String(event.id ?? "");
+  const sourceId = String(event.sourceId ?? "");
+  const sourceRecordId = String(event.sourceRecordId ?? event.id ?? "");
+  const sourceUrl = String(event.sourceUrl ?? "");
+  const model = String(body.model ?? analysis.model ?? "");
+  const promptVersion = String(body.promptVersion ?? "");
+
+  if (!eventId || !sourceId || !sourceRecordId || !sourceUrl || !model || !promptVersion) {
+    return Response.json({ error: "Analysis persistence metadata is incomplete." }, {
+      status: 400,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  const now = new Date().toISOString();
+  const { error: sourceError } = await admin.from("sources").upsert({
+    id: sourceId,
+    publisher: String(event.publisher ?? source.publisher ?? sourceId),
+    source_type: sourceTypeFor(sourceId),
+    source_url: sourceUrl,
+    description: "Source record used by MarketPulse event analysis.",
+  }, { onConflict: "id" });
+  if (sourceError) {
+    console.error("[MarketPulse ingestion] Analysis source upsert failed.", sourceError.message);
+    return Response.json({ error: "Analysis source could not be persisted." }, {
+      status: 500,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  const eventRow = {
+    id: eventId,
+    source_id: sourceId,
+    event_type: String(event.sourceType ?? "official_announcement"),
+    category: String(event.category ?? "Macro"),
+    title: String(event.title ?? ""),
+    summary: String(event.summary ?? ""),
+    publisher: String(event.publisher ?? source.publisher ?? sourceId),
+    published_at: event.publishedAt ? safeIso(event.publishedAt, now) : null,
+    event_at: event.eventAt ? safeIso(event.eventAt, now) : null,
+    received_at: safeIso(event.receivedAt, now),
+    state: String(event.state ?? "published"),
+    verification_state: String(event.verification ?? "unverified"),
+    verification_reason: String(event.verificationReason ?? ""),
+    affected_instruments: Array.isArray(event.affectedInstruments) ? event.affectedInstruments : [],
+    facts: Array.isArray(event.facts) ? event.facts : [],
+    interpretation: String(event.interpretation ?? ""),
+    uncertainty: Array.isArray(event.uncertainty) ? event.uncertainty : [],
+    source_url: sourceUrl,
+    is_illustrative: event.isIllustrative === true,
+    event_time_precision: event.eventTimePrecision === "date_only" ? "date_only" : event.eventTimePrecision === "instant" ? "instant" : null,
+    updated_at: now,
+  };
+
+  const { error: eventError } = await admin.from("events").upsert(eventRow, { onConflict: "id" });
+  if (eventError) {
+    console.error("[MarketPulse ingestion] Analysis event upsert failed.", eventError.message);
+    return Response.json({ error: "Analysis event could not be persisted." }, {
+      status: 500,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  const { error: evidenceError } = await admin.from("event_sources").upsert({
+    event_id: eventId,
+    source_id: sourceId,
+    source_record_id: sourceRecordId,
+    source_url: sourceUrl,
+    published_at: event.publishedAt ? safeIso(event.publishedAt, now) : null,
+    received_at: safeIso(event.receivedAt, now),
+    is_primary: true,
+    evidence: {
+      source_type: event.sourceType,
+      verification: event.verification,
+      verification_reason: event.verificationReason,
+      facts: event.facts,
+      uncertainty: event.uncertainty,
+    },
+  }, { onConflict: "source_id,source_record_id" });
+  if (evidenceError) {
+    console.error("[MarketPulse ingestion] Analysis evidence upsert failed.", evidenceError.message);
+    return Response.json({ error: "Analysis evidence could not be persisted." }, {
+      status: 500,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  const analysisKey = "public:" + eventId + ":" + model + ":" + promptVersion;
+  const storedAnalysis = {
+    summary: analysis.summary,
+    whyItMayMatter: analysis.whyItMayMatter,
+    instrumentChannels: analysis.instrumentChannels,
+    uncertainties: analysis.uncertainties,
+    whatToWatch: analysis.whatToWatch,
+    marketConfirmation: analysis.marketConfirmation,
+    generatedAt: analysis.generatedAt,
+    source: analysis.source,
+  };
+  const { error: analysisError } = await admin.from("ai_analyses").upsert({
+    analysis_key: analysisKey,
+    event_id: eventId,
+    user_id: null,
+    visibility: "public",
+    model_provider: "gemini",
+    model_name: model,
+    prompt_version: promptVersion,
+    evidence_refs: [{
+      source_id: sourceId,
+      source_record_id: sourceRecordId,
+      publisher: event.publisher,
+      published_at: event.publishedAt,
+      received_at: event.receivedAt,
+      source_url: sourceUrl,
+    }],
+    analysis: storedAnalysis,
+    confidence: null,
+  }, { onConflict: "analysis_key" });
+  if (analysisError) {
+    console.error("[MarketPulse ingestion] Analysis upsert failed.", analysisError.message);
+    return Response.json({ error: "Analysis could not be persisted." }, {
+      status: 500,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+
+  return Response.json({ ok: true, saved: true, eventId }, {
+    headers: { ...corsHeaders, "Cache-Control": "no-store" },
+  });
+}
+
 Deno.serve(async (request: Request) => {
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
@@ -264,11 +477,17 @@ Deno.serve(async (request: Request) => {
     });
   }
   if (request.method === "GET") {
-    return Response.json({ ok: true, service: "marketpulse-ingestion", status: "ready" }, {
+    const checks = await checkHealth();
+    const ready = Object.values(checks).every(Boolean);
+    return Response.json({ ok: ready, service: "marketpulse-ingestion", status: ready ? "ready" : "degraded", checks }, {
+      status: ready ? 200 : 503,
       headers: { ...corsHeaders, "Cache-Control": "no-store" },
     });
   }
   try {
+    const body = await request.json().catch(() => ({})) as Record<string, unknown>;
+    if (body.action === "analysis_rate_limit") return await consumeAnalysisLimits(body);
+    if (body.action === "store_analysis") return await storeAnalysis(body);
     return await ingest();
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown ingestion failure.";
