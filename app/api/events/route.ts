@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
 
 export const runtime = "nodejs";
-export const dynamic = "force-static";
-export const revalidate = 900;
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const { feed, unavailable } = await assemblePrimarySourceFeed();
