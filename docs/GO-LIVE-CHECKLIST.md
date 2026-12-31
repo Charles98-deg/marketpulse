@@ -26,7 +26,7 @@
 - [x] Confirm Vercel Node.js runtime is set to 22.x.
 - [ ] Add `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` (direct `BEA_API_KEY` is optional; FRED fallback is implemented) to Vercel Production, then redeploy. Supabase URL, publishable key and encrypted ingestion secret are already set.
 
-Vercel administration is connected. Verified project `marketpulse` is linked to `Charles98-deg/marketpulse`; Node.js runtime is set to 22.x. Supabase URL, publishable key, encrypted ingestion secret and matching Cron secret are configured. The protected Supabase ingestion Edge Function is deployed; direct BEA access is optional because FRED fallback is implemented. Vercel service-role and Gemini keys remain to be added for private workspace and AI features.
+Vercel administration is connected. Verified project `marketpulse` is linked to `Charles98-deg/marketpulse`; Node.js runtime is set to 22.x. Supabase URL, publishable key, encrypted ingestion secret and matching Cron secret are configured. The protected Supabase ingestion Edge Function is deployed; direct BEA access is optional because FRED fallback is implemented. Only the Gemini API key remains to be added for AI analysis; user workspace, feedback, analysis persistence, ingestion and account deletion use RLS or the protected Supabase Edge Function.
 
 ## 3. Supabase project, database and authentication
 
@@ -70,7 +70,7 @@ Set these in Vercel **Production** (and Preview only when testing preview deploy
 |---|---:|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public/browser key only |
-| `SUPABASE_SERVICE_ROLE_KEY` | Required for private workspace, feedback and AI persistence | Server-side only; source ingestion uses the protected Supabase Edge Function |
+| `SUPABASE_SERVICE_ROLE_KEY` | Not required by Vercel runtime | Edge Function uses project-side service credentials; do not add this key to Vercel for normal operation |
 | `MARKETPULSE_INGESTION_SECRET` | Yes | Strong random secret protecting source ingestion |\n| `CRON_SECRET` | Yes | Same secret, used by Vercel Cron to invoke `/api/ingest` |
 | `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
 | `BEA_API_KEY` | Optional | Direct BEA PCE API; FRED secondary fallback works without it |
