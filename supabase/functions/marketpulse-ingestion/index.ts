@@ -311,6 +311,27 @@ async function consumeAnalysisLimits(body: Record<string, unknown>): Promise<Res
   });
 }
 
+
+async function deleteAccount(body: Record<string, unknown>): Promise<Response> {
+  if (!admin || typeof body.userId !== "string" || !/^[0-9a-f-]{36}$/i.test(body.userId)) {
+    return Response.json({ error: "Invalid account deletion request." }, {
+      status: 400,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+  const { error } = await admin.auth.admin.deleteUser(body.userId);
+  if (error) {
+    console.error("[MarketPulse ingestion] Account deletion failed.", error.message);
+    return Response.json({ error: "Account deletion failed." }, {
+      status: 503,
+      headers: { ...corsHeaders, "Cache-Control": "no-store" },
+    });
+  }
+  return Response.json({ ok: true, deleted: true }, {
+    headers: { ...corsHeaders, "Cache-Control": "no-store" },
+  });
+}
+
 async function storeAnalysis(body: Record<string, unknown>): Promise<Response> {
   if (!admin || !body.event || typeof body.event !== "object" || !body.analysis || typeof body.analysis !== "object") {
     return Response.json({ error: "Invalid analysis persistence request." }, {
@@ -488,6 +509,7 @@ Deno.serve(async (request: Request) => {
     const body = await request.json().catch(() => ({})) as Record<string, unknown>;
     if (body.action === "analysis_rate_limit") return await consumeAnalysisLimits(body);
     if (body.action === "store_analysis") return await storeAnalysis(body);
+    if (body.action === "delete_account") return await deleteAccount(body);
     return await ingest();
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown ingestion failure.";
