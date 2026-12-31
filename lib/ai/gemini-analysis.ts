@@ -379,7 +379,7 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     ...cachedAnalysis,
     source: { ...cachedAnalysis.source, receivedAt: analysisEvent.receivedAt },
   };
-  const persistenceStatus = await persistPublicAnalysis(analysis, input, analysisEvent.receivedAt, analysisEvent);
+  const persistenceStatus = await persistPublicAnalysis(analysis, analysisEvent.receivedAt, analysisEvent);
 
   return {
     status: "ready",
@@ -390,7 +390,6 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
 
 async function persistPublicAnalysis(
   analysis: EventAnalysis,
-  input: AnalysisInput,
   receivedAt: string | null,
   event: PersistableEvent,
 ): Promise<"saved" | "not_configured" | "not_saved"> {
