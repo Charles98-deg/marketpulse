@@ -1,3 +1,7 @@
+declare const Deno: {
+  serve(handler: (request: Request) => Response | Promise<Response>): void;
+};
+
 const ALLOWED = {
   calendar: { url: "https://www.bls.gov/schedule/news_release/bls.ics", method: "GET" },
   cpi: { url: "https://www.bls.gov/feed/cpi.rss", method: "GET" },
