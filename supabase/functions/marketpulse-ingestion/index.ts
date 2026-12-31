@@ -81,8 +81,7 @@ async function authorize(request: Request): Promise<boolean> {
   if (!supplied) return false;
 
   const { data, error } = await admin
-    .schema("marketpulse_private")
-    .from("ingestion_secrets")
+    .from("marketpulse_ingestion_secrets")
     .select("value_hash")
     .eq("name", "marketpulse_ingestion")
     .maybeSingle();
