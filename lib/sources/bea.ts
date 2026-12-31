@@ -120,7 +120,7 @@ export function parseBeaPceResponse(payload: unknown): BeaPceSeries[] {
   });
 }
 
-export async function fetchBeaPceDataset(): Promise<BeaPceDataset> {
+async function fetchBeaPceDatasetFromApi(): Promise<BeaPceDataset> {
   const apiKey = process.env.BEA_API_KEY;
   if (!apiKey) {
     throw new Error("BEA_API_KEY is not configured.");
@@ -166,4 +166,108 @@ export async function fetchBeaPceDataset(): Promise<BeaPceDataset> {
     },
     series,
   };
+}
+
+
+const FRED_PCE_SERIES = [
+  {
+    key: "headline" as const,
+    id: "PCEPI",
+    name: "PCE price index",
+    description: "Personal consumption expenditures price index",
+  },
+  {
+    key: "core" as const,
+    id: "PCEPILFE",
+    name: "Core PCE price index",
+    description: "PCE price index excluding food and energy",
+  },
+];
+
+async function fetchFredPceDataset(): Promise<BeaPceDataset> {
+  const url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI,PCEPILFE";
+  const response = await fetch(url, {
+    headers: { Accept: "text/csv" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new Error("FRED PCE fallback request failed with HTTP " + response.status + ".");
+  }
+
+  const csv = (await response.text()).replace(/^\uFEFF/, "");
+  const lines = csv.trim().split(/\r?\n/);
+  if (lines.length < 2) throw new Error("FRED returned an empty PCE series CSV.");
+
+  const headers = lines[0].split(",").map((value) => value.trim());
+  const dateIndex = headers.indexOf("observation_date");
+  if (dateIndex < 0) throw new Error("FRED PCE CSV is missing its observation date column.");
+
+  const startYear = new Date().getUTCFullYear() - 2;
+  const series = FRED_PCE_SERIES.map((definition): BeaPceSeries => {
+    const valueIndex = headers.indexOf(definition.id);
+    if (valueIndex < 0) throw new Error("FRED PCE CSV is missing " + definition.id + ".");
+
+    const observations: BeaPceObservation[] = [];
+    for (const line of lines.slice(1)) {
+      const cells = line.split(",");
+      const match = /^(\d{4})-(\d{2})-01$/.exec(cells[dateIndex]?.trim() ?? "");
+      if (!match) continue;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      if (year < startYear || month < 1 || month > 12) continue;
+
+      const rawValue = cells[valueIndex]?.trim();
+      if (!rawValue || rawValue === ".") continue;
+      const value = Number(rawValue);
+      if (!Number.isFinite(value)) continue;
+
+      observations.push({
+        year,
+        period: year + "M" + String(month).padStart(2, "0"),
+        periodName: new Date(Date.UTC(year, month - 1, 1)).toLocaleString("en-US", {
+          month: "long",
+          timeZone: "UTC",
+        }),
+        value,
+        unit: "Index",
+        metric: definition.description,
+      });
+    }
+
+    if (observations.length === 0) {
+      throw new Error("FRED PCE fallback is missing " + definition.id + ".");
+    }
+
+    return {
+      lineNumber: definition.key === "headline" ? "1" : "25",
+      key: definition.key,
+      name: definition.name,
+      description: definition.description,
+      observations,
+      latest: observations[observations.length - 1] ?? null,
+    };
+  });
+
+  return {
+    source: {
+      id: "fred-bea-pce-series",
+      publisher: "Federal Reserve Bank of St. Louis — FRED (series sourced from BEA)",
+      sourceUrl: url,
+      tableName: "PCEPI / PCEPILFE",
+      checkedAt: new Date().toISOString(),
+      cacheSeconds: 3600,
+      status: "connected",
+    },
+    series,
+  };
+}
+
+export async function fetchBeaPceDataset(): Promise<BeaPceDataset> {
+  try {
+    return await fetchBeaPceDatasetFromApi();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown BEA API error.";
+    console.warn("[MarketPulse] BEA API unavailable; trying the FRED BEA-origin PCE fallback.", detail);
+    return fetchFredPceDataset();
+  }
 }
