@@ -24,7 +24,7 @@ export type BlsCalendar = {
     checkedAt: string;
     cacheSeconds: number;
     status: "connected";
-    mode: "live" | "snapshot";
+    mode?: "live" | "snapshot";
     snapshotVerifiedAt?: string;
   };
   releases: ScheduledRelease[];
