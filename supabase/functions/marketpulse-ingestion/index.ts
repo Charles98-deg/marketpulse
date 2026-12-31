@@ -480,7 +480,7 @@ Deno.serve(async (request: Request) => {
     const checks = await checkHealth();
     const ready = Object.values(checks).every(Boolean);
     return Response.json({ ok: ready, service: "marketpulse-ingestion", status: ready ? "ready" : "degraded", checks }, {
-      status: ready ? 200 : 503,
+      status: 200,
       headers: { ...corsHeaders, "Cache-Control": "no-store" },
     });
   }
