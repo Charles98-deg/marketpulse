@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +7,6 @@ type CheckState = "connected" | "available" | "configured" | "not_configured" | 
 export async function GET() {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const serviceRoleKey = Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   let database: CheckState = "not_configured";
   let serverDatabase: CheckState = "not_configured";
@@ -35,27 +33,7 @@ export async function GET() {
     }
   }
 
-  if (supabaseUrl && serviceRoleKey) {
-    try {
-      const admin = createAdminClient();
-      const [sourcesResult, feedbackResult, rateLimitResult, workspaceResult] = await Promise.all([
-        admin.from("sources").select("id", { head: true, count: "exact" }),
-        admin.from("beta_feedback").select("id", { head: true, count: "exact" }),
-        admin.from("api_rate_limits").select("rate_key", { head: true, count: "exact" }),
-        admin.from("research_notes").select("id", { head: true, count: "exact" }),
-      ]);
 
-      serverDatabase = sourcesResult.error ? "unavailable" : "connected";
-      feedbackSchema = feedbackResult.error ? "unavailable" : "available";
-      analysisRateLimit = rateLimitResult.error ? "unavailable" : "available";
-      workspaceSchema = workspaceResult.error ? "unavailable" : "available";
-    } catch {
-      serverDatabase = "unavailable";
-      feedbackSchema = "unavailable";
-      analysisRateLimit = "unavailable";
-      workspaceSchema = "unavailable";
-    }
-  }
 
   let beaApi: CheckState = process.env.BEA_API_KEY ? "configured" : "not_configured";
   if (beaApi === "not_configured") {
@@ -86,7 +64,16 @@ export async function GET() {
           signal: AbortSignal.timeout(8_000),
         },
       );
+      const payload: unknown = await response.json().catch(() => null);
+      const edgeChecks = payload && typeof payload === "object" && "checks" in payload &&
+        (payload as { checks?: unknown }).checks && typeof (payload as { checks?: unknown }).checks === "object"
+        ? (payload as { checks: Record<string, unknown> }).checks
+        : {};
       ingestion = response.ok ? "available" : "unavailable";
+      serverDatabase = edgeChecks.database === true ? "connected" : "unavailable";
+      feedbackSchema = edgeChecks.feedbackSchema === true ? "available" : "unavailable";
+      analysisRateLimit = edgeChecks.analysisRateLimit === true ? "available" : "unavailable";
+      workspaceSchema = edgeChecks.workspaceSchema === true ? "available" : "unavailable";
     } catch {
       ingestion = "unavailable";
     }
@@ -107,7 +94,7 @@ export async function GET() {
   const blockers: string[] = [];
   if (checks.auth !== "configured") blockers.push("Supabase browser authentication is not configured.");
   if (checks.database !== "connected") blockers.push("Supabase public database connection is not healthy.");
-  if (checks.serverDatabase !== "connected") blockers.push("Vercel server-side database access is not configured; private workspace, feedback and AI-analysis persistence remain unavailable.");
+  if (checks.serverDatabase !== "connected") blockers.push("Supabase project-side database access through the protected Edge Function is unavailable.");
   if (checks.feedbackSchema !== "available") blockers.push("Supabase migration 0008 (beta feedback) is not applied or is unavailable to the server.");
   if (checks.analysisRateLimit !== "available") blockers.push("Supabase migration 0009 (AI analysis rate limits) is not available to the server.");
   if (checks.workspaceSchema !== "available") blockers.push("Supabase migration 0006 (private research workspace) is not available to the server.");
