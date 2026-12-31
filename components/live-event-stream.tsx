@@ -140,11 +140,16 @@ export function LiveEventStream() {
   const [analysisState, setAnalysisState] = useState<AnalysisState | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
     let active = true;
+    let inFlight = false;
+    let controller: AbortController | null = null;
 
-    async function load() {
-      setState({ status: "loading" });
+    async function load(showLoading = false) {
+      if (inFlight) return;
+      inFlight = true;
+      controller = new AbortController();
+      if (showLoading) setState({ status: "loading" });
+
       try {
         const response = await fetch("/api/events", {
           signal: controller.signal,
@@ -162,13 +167,25 @@ export function LiveEventStream() {
           status: "error",
           message: error instanceof Error ? error.message : "Unable to load the event feed.",
         });
+      } finally {
+        inFlight = false;
       }
     }
 
-    void load();
+    void load(true);
+    const refreshTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 5 * 60 * 1000);
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
+
     return () => {
       active = false;
-      controller.abort();
+      window.clearInterval(refreshTimer);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
+      controller?.abort();
     };
   }, [retry]);
 
