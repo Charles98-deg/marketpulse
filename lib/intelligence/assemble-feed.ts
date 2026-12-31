@@ -27,6 +27,22 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
     fetchFederalReserveFeed(),
   ]);
 
+  const sourceResults = [
+    ["BLS release calendar", blsResult],
+    ["BLS news feeds", blsNewsResult],
+    ["BEA Personal Income and Outlays feed", beaNewsResult],
+    ["FOMC calendar", fomcResult],
+    ["State Department feed", stateResult],
+    ["OFAC Recent Actions", ofacResult],
+    ["Federal Reserve monetary-policy feed", fedResult],
+  ] as const;
+  for (const [name, result] of sourceResults) {
+    if (result.status === "rejected") {
+      const detail = result.reason instanceof Error ? result.reason.message : String(result.reason);
+      console.warn("[MarketPulse source unavailable]", name, detail);
+    }
+  }
+
   const sources: EventSourceStatus[] = [];
   const events: IntelligenceEvent[] = [];
 
