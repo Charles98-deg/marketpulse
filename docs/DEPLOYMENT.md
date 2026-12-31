@@ -27,9 +27,9 @@ Apply these SQL migrations in numeric order using the Supabase SQL Editor or the
 7. `supabase/migrations/0007_treasury_yield_source.sql`
 8. `supabase/migrations/0008_beta_feedback.sql`
 9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`
-10. `supabase/migrations/0010_research_notes_rls_performance.sql`
+10. `supabase/migrations/0010_research_notes_rls_performance.sql`\n11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`
 
-The dedicated MarketPulse project is provisioned in `ap-south-1`; all ten migrations are applied and recorded in its migration history. Verify RLS remains enabled on all user-owned tables. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
+The dedicated MarketPulse project is provisioned in `ap-south-1`; all eleven migrations are applied and recorded in its migration history. Verify RLS remains enabled on all user-owned tables. Confirm RLS is enabled on user-owned tables. Migration 0008 creates the private beta-feedback table and an atomic per-user rate-limited submission function. Migration 0009 adds a database-backed per-IP AI analysis limit (4 requests/minute and 30/day); the table stores keyed hashes, not raw IP addresses.
 
 Configure Supabase Auth:
 - Site URL: the production HTTPS origin.
@@ -48,7 +48,7 @@ Set these values in the Vercel **Production** environment. Add them to Preview o
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side database writes, health checks and account deletion |
 | `MARKETPULSE_INGESTION_SECRET` | Yes | Protects the source-ingestion endpoint |
 | `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
-| `BEA_API_KEY` | Yes | BEA PCE price-index series |
+| `BEA_API_KEY` | Optional | Direct BEA PCE API; FRED secondary fallback works without it |
 | `BLS_REGISTRATION_KEY` | Optional | Higher BLS API quota |
 
 Use a unique, high-entropy ingestion secret. The service-role key, Gemini key and ingestion secret must never be prefixed with `NEXT_PUBLIC_`, committed to source control or exposed in browser code. Configure values through the Vercel project settings, then redeploy production so the new values are loaded.
