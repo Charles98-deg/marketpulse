@@ -65,7 +65,7 @@ export type BlsDataset = {
     id: string;
     publisher: string;
     sourceUrl: string;
-    endpointVersion: "v1" | "v2";
+    endpointVersion: "v1" | "v2" | "fred-csv";
     status: "connected";
     checkedAt: string;
     cacheSeconds: number;
@@ -120,7 +120,7 @@ function getLatest(observations: EconomicObservation[]): EconomicObservation | n
   })[0] ?? null;
 }
 
-export async function fetchBlsDataset(): Promise<BlsDataset> {
+async function fetchBlsDatasetFromBls(): Promise<BlsDataset> {
   const now = new Date();
   const endYear = now.getUTCFullYear();
   const startYear = endYear - 2;
@@ -200,4 +200,99 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     },
     series,
   };
+}
+
+
+const FRED_SERIES_IDS: Record<BlsSeriesKey, string> = {
+  cpi: "CPIAUCSL",
+  unemployment: "UNRATE",
+  nonfarmPayrolls: "PAYEMS",
+};
+
+async function fetchFredBlsDataset(): Promise<BlsDataset> {
+  const url = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL,UNRATE,PAYEMS";
+  const response = await fetch(url, {
+    headers: { Accept: "text/csv" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) {
+    throw new Error("FRED fallback request failed with HTTP " + response.status + ".");
+  }
+
+  const csv = (await response.text()).replace(/^\\uFEFF/, "");
+  const lines = csv.trim().split(/\\r?\\n/);
+  if (lines.length < 2) throw new Error("FRED returned an empty economic series CSV.");
+
+  const headers = lines[0].split(",").map((value) => value.trim());
+  const dateIndex = headers.indexOf("observation_date");
+  if (dateIndex < 0) throw new Error("FRED CSV is missing its observation date column.");
+
+  const startYear = new Date().getUTCFullYear() - 2;
+  const observationsByKey = new Map<BlsSeriesKey, EconomicObservation[]>(
+    BLS_SOURCE.series.map((series) => [series.key, []]),
+  );
+
+  for (const line of lines.slice(1)) {
+    const cells = line.split(",");
+    const match = /^(\\d{4})-(\\d{2})-01$/.exec(cells[dateIndex]?.trim() ?? "");
+    if (!match) continue;
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    if (year < startYear || month < 1 || month > 12) continue;
+
+    for (const definition of BLS_SOURCE.series) {
+      const valueIndex = headers.indexOf(FRED_SERIES_IDS[definition.key]);
+      const rawValue = valueIndex >= 0 ? cells[valueIndex]?.trim() : "";
+      if (!rawValue || rawValue === ".") continue;
+      const value = Number(rawValue);
+      if (!Number.isFinite(value)) continue;
+
+      observationsByKey.get(definition.key)?.push({
+        year,
+        period: "M" + String(month).padStart(2, "0"),
+        periodName: new Date(Date.UTC(year, month - 1, 1)).toLocaleString("en-US", {
+          month: "long",
+          timeZone: "UTC",
+        }),
+        value,
+        footnotes: [],
+      });
+    }
+  }
+
+  const series = BLS_SOURCE.series.map((definition): EconomicSeries => {
+    const observations = observationsByKey.get(definition.key) ?? [];
+    if (observations.length === 0) {
+      throw new Error("FRED fallback is missing " + FRED_SERIES_IDS[definition.key] + ".");
+    }
+    return {
+      ...definition,
+      id: FRED_SERIES_IDS[definition.key],
+      observations,
+      latest: getLatest(observations),
+    };
+  });
+
+  return {
+    source: {
+      id: "fred-bls-economic-series",
+      publisher: "Federal Reserve Bank of St. Louis — FRED (series sourced from BLS)",
+      sourceUrl: url,
+      endpointVersion: "fred-csv",
+      status: "connected",
+      checkedAt: new Date().toISOString(),
+      cacheSeconds: 3600,
+    },
+    series,
+  };
+}
+
+export async function fetchBlsDataset(): Promise<BlsDataset> {
+  try {
+    return await fetchBlsDatasetFromBls();
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown BLS API error.";
+    console.warn("[MarketPulse] BLS API unavailable; trying the FRED BLS-origin fallback.", detail);
+    return fetchFredBlsDataset();
+  }
 }
