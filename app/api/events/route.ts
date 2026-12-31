@@ -22,7 +22,7 @@ export async function GET() {
 
   return NextResponse.json(feed, {
     headers: {
-      "Cache-Control": "public, s-maxage=900, stale-while-revalidate=300",
+      "Cache-Control": "no-store",
     },
   });
 }
