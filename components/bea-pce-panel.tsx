@@ -77,10 +77,10 @@ export function BeaPcePanel() {
     <section className="panel bea-panel" aria-labelledby="bea-pce-title">
       <div className="panel-header">
         <div>
-          <div className="panel-title" id="bea-pce-title">PCE inflation · BEA</div>
-          <div className="panel-meta panel-meta-spaced">Headline and core PCE price indexes · NIPA Table 2.3.4</div>
+          <div className="panel-title" id="bea-pce-title">PCE price indexes · BEA / FRED</div>
+          <div className="panel-meta panel-meta-spaced">Headline and core PCE price indexes · BEA-origin series</div>
         </div>
-        <span className="panel-meta">Primary source</span>
+        <span className="panel-meta">BEA / FRED</span>
       </div>
 
       {state.status === "loading" && (
@@ -92,8 +92,8 @@ export function BeaPcePanel() {
       {state.status === "not_configured" && (
         <div className="economic-state bea-not-configured">
           <div>
-            <strong>BEA API key required.</strong>
-            <p>The connector is implemented, but no BEA_API_KEY is configured. No PCE values are being substituted.</p>
+            <strong>Direct BEA API key unavailable.</strong>
+            <p>MarketPulse will use the FRED secondary distribution of BEA-origin PCE series when direct BEA access is unavailable.</p>
           </div>
         </div>
       )}
@@ -128,10 +128,10 @@ export function BeaPcePanel() {
           <div className="economic-attribution">
             <span>{state.dataset.source.publisher}</span>
             <span>Retrieved {new Date(state.dataset.source.checkedAt).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC</span>
-            <a href={state.dataset.source.sourceUrl} target="_blank" rel="noreferrer">Official PCE data ↗</a>
+            <a href={state.dataset.source.sourceUrl} target="_blank" rel="noreferrer">Series source ↗</a>
           </div>
           <div className="economic-caveat">
-            Index levels are not monthly or annual inflation rates. The release&apos;s published percent changes and consensus comparison will be added as a separate, source-attributed measure.
+            Index levels are not monthly or annual inflation rates. When the publisher is FRED, the values are secondary-distributed BEA-origin observations and may appear after the original BEA release.
           </div>
         </>
       )}
