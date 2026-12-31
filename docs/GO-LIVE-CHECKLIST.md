@@ -8,7 +8,7 @@
 ## 1. Application and release engineering
 
 - [x] Core event-intelligence application, source adapters, event details, source provenance, watchlist, saved events, private notes, account deletion and beta feedback are in the repository.
-- [x] Database migrations are versioned through `0012_secure_ingestion_verifier.sql`.
+- [x] Database migrations are versioned through `0013_exposed_schema_ingestion_verifier.sql`.
 - [x] CI includes dependency audit, type-check, lint, tests and production build.
 - [x] CI uses `npm ci` against the committed lockfile.
 - [x] Baseline security response headers are configured.
@@ -26,11 +26,11 @@
 - [x] Confirm Vercel Node.js runtime is set to 22.x.
 - [ ] Add `SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` (direct `BEA_API_KEY` is optional; FRED fallback is implemented) to Vercel Production, then redeploy. Supabase URL, publishable key and encrypted ingestion secret are already set.
 
-Vercel administration is connected. Verified project `marketpulse` is linked to `Charles98-deg/marketpulse`; Node.js runtime is set to 22.x. Supabase URL, publishable key and encrypted ingestion secret are configured for Production, Preview and Development. Service-role, Gemini and BEA keys remain to be added.
+Vercel administration is connected. Verified project `marketpulse` is linked to `Charles98-deg/marketpulse`; Node.js runtime is set to 22.x. Supabase URL, publishable key, encrypted ingestion secret and matching Cron secret are configured. The protected Supabase ingestion Edge Function is deployed; direct BEA access is optional because FRED fallback is implemented. Vercel service-role and Gemini keys remain to be added for private workspace and AI features.
 
 ## 3. Supabase project, database and authentication
 
-A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been created in `ap-south-1`. All twelve migrations below are applied and recorded in Supabase migration history:
+A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been created in `ap-south-1`. All thirteen migrations below are applied and recorded in Supabase migration history:
 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_event_time_precision.sql`
@@ -43,12 +43,13 @@ A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been cre
 9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`  
 10. `supabase/migrations/0010_research_notes_rls_performance.sql`  
 11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`  
-12. `supabase/migrations/0012_secure_ingestion_verifier.sql`
+12. `supabase/migrations/0012_secure_ingestion_verifier.sql`  
+13. `supabase/migrations/0013_exposed_schema_ingestion_verifier.sql`
 
 Use the Supabase SQL Editor or the Supabase CLI after linking the intended project. Review the SQL against the target project before applying it. Do not apply production migrations to an unrelated project.
 
 Then:
-- [x] Confirm all twelve migrations completed successfully and are recorded in migration history.
+- [x] Confirm all thirteen migrations completed successfully and are recorded in migration history.
 - [x] Confirm RLS is enabled on all 15 public tables.
 - [ ] Confirm RLS is enabled on all user-owned tables.
 - [ ] Set the Supabase Site URL to the production URL.
@@ -69,8 +70,8 @@ Set these in Vercel **Production** (and Preview only when testing preview deploy
 |---|---:|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Yes | Project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Yes | Public/browser key only |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Server-side only; never use a `NEXT_PUBLIC_` prefix |
-| `MARKETPULSE_INGESTION_SECRET` | Yes | Strong random secret protecting source ingestion |
+| `SUPABASE_SERVICE_ROLE_KEY` | Required for private workspace, feedback and AI persistence | Server-side only; source ingestion uses the protected Supabase Edge Function |
+| `MARKETPULSE_INGESTION_SECRET` | Yes | Strong random secret protecting source ingestion |\n| `CRON_SECRET` | Yes | Same secret, used by Vercel Cron to invoke `/api/ingest` |
 | `GEMINI_API_KEY` | Yes | Server-side AI event analysis |
 | `BEA_API_KEY` | Optional | Direct BEA PCE API; FRED secondary fallback works without it |
 | `BLS_REGISTRATION_KEY` | Optional | Higher BLS API quota |
