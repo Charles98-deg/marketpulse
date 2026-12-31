@@ -24,6 +24,8 @@ export type BlsCalendar = {
     checkedAt: string;
     cacheSeconds: number;
     status: "connected";
+    mode: "live" | "snapshot";
+    snapshotVerifiedAt?: string;
   };
   releases: ScheduledRelease[];
 };
@@ -175,33 +177,110 @@ export function parseBlsCalendar(
   return events.sort((a, b) => a.startsAt.localeCompare(b.startsAt)).slice(0, 40);
 }
 
-export async function fetchBlsCalendar(): Promise<BlsCalendar> {
-  const proxyUrl = blsProxyUrl("calendar");
-  const response = await fetch(proxyUrl ?? BLS_CALENDAR_SOURCE.feedUrl, {
-    headers: {
-      Accept: "text/calendar, text/plain;q=0.9",
-      ...(proxyUrl ? blsProxyHeaders() : {}),
-    },
-    signal: AbortSignal.timeout(15_000),
-  });
 
-  if (!response.ok) {
-    throw new Error("BLS calendar request failed with HTTP " + response.status + ".");
-  }
+const BLS_SCHEDULE_SNAPSHOT_VERIFIED_AT = "2026-12-31";
+const BLS_2027_CPI_DATES = [
+  "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13",
+  "2027-05-12", "2027-06-10", "2027-07-14", "2027-08-11",
+  "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10",
+] as const;
+const BLS_2027_EMPLOYMENT_DATES = [
+  "2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02",
+  "2027-05-07", "2027-06-04", "2027-07-02", "2027-08-06",
+  "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03",
+] as const;
 
-  const calendarText = await response.text();
-  if (!calendarText.includes("BEGIN:VCALENDAR") || !calendarText.includes("BEGIN:VEVENT")) {
-    throw new Error("BLS calendar response was not a valid iCalendar feed.");
-  }
+function referenceMonthForRelease(date: string): string {
+  const [year, month] = date.split("-").map(Number);
+  const reference = new Date(Date.UTC(year, month - 2, 1));
+  return reference.toLocaleString("en-US", { month: "long", timeZone: "UTC" }) +
+    " " + reference.getUTCFullYear();
+}
+
+export function createBlsScheduleSnapshot(now = new Date()): BlsCalendar {
+  const checkedAt = now.toISOString();
+  const schedules = [
+    ...BLS_2027_CPI_DATES.map((date) => ({
+      date,
+      kind: "cpi" as const,
+      title: "Consumer Price Index",
+      category: "Inflation" as const,
+      sourceUrl: "https://www.bls.gov/schedule/news_release/cpi.htm",
+    })),
+    ...BLS_2027_EMPLOYMENT_DATES.map((date) => ({
+      date,
+      kind: "employment" as const,
+      title: "Employment Situation",
+      category: "Employment" as const,
+      sourceUrl: "https://www.bls.gov/schedule/news_release/empsit.htm",
+    })),
+  ];
+
+  const releases = schedules.map((schedule): ScheduledRelease => {
+    const [year, month, day] = schedule.date.split("-").map(Number);
+    const startsAt = zonedLocalToUtc(
+      year, month, day, 8, 30, 0, BLS_CALENDAR_SOURCE.timeZone,
+    );
+    return {
+      id: "bls-" + schedule.kind + "-" + schedule.date,
+      title: schedule.title + " for " + referenceMonthForRelease(schedule.date),
+      startsAt: startsAt.toISOString(),
+      publisher: BLS_CALENDAR_SOURCE.publisher,
+      sourceUrl: schedule.sourceUrl,
+      category: schedule.category,
+      affectedInstruments: instrumentsForCategory(schedule.category),
+    };
+  }).filter((release) => new Date(release.startsAt).getTime() >= now.getTime())
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 
   return {
     source: {
-      publisher: BLS_CALENDAR_SOURCE.publisher,
+      publisher: BLS_CALENDAR_SOURCE.publisher + " — official schedule snapshot",
       calendarUrl: BLS_CALENDAR_SOURCE.calendarUrl,
-      checkedAt: new Date().toISOString(),
+      checkedAt,
       cacheSeconds: BLS_CALENDAR_SOURCE.cacheSeconds,
       status: "connected",
+      mode: "snapshot",
+      snapshotVerifiedAt: BLS_SCHEDULE_SNAPSHOT_VERIFIED_AT,
     },
-    releases: parseBlsCalendar(calendarText),
+    releases,
   };
+}
+
+export async function fetchBlsCalendar(): Promise<BlsCalendar> {
+  const proxyUrl = blsProxyUrl("calendar");
+  try {
+    const response = await fetch(proxyUrl ?? BLS_CALENDAR_SOURCE.feedUrl, {
+      headers: {
+        Accept: "text/calendar, text/plain;q=0.9",
+        ...(proxyUrl ? blsProxyHeaders() : {}),
+      },
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!response.ok) {
+      throw new Error("BLS calendar request failed with HTTP " + response.status + ".");
+    }
+
+    const calendarText = await response.text();
+    if (!calendarText.includes("BEGIN:VCALENDAR") || !calendarText.includes("BEGIN:VEVENT")) {
+      throw new Error("BLS calendar response was not a valid iCalendar feed.");
+    }
+
+    return {
+      source: {
+        publisher: BLS_CALENDAR_SOURCE.publisher,
+        calendarUrl: BLS_CALENDAR_SOURCE.calendarUrl,
+        checkedAt: new Date().toISOString(),
+        cacheSeconds: BLS_CALENDAR_SOURCE.cacheSeconds,
+        status: "connected",
+        mode: "live",
+      },
+      releases: parseBlsCalendar(calendarText),
+    };
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : "Unknown BLS calendar error.";
+    console.warn("[MarketPulse] Live BLS calendar unavailable; using verified official schedule snapshot.", detail);
+    return createBlsScheduleSnapshot();
+  }
 }
