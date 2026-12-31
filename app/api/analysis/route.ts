@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { analyzePublishedEvent, getStoredPublicAnalysis } from "@/lib/ai/gemini-analysis";
-import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,8 +51,10 @@ async function readLimitedJson(request: NextRequest, maxBytes: number): Promise<
 }
 
 async function consumeAnalysisRateLimit(request: NextRequest): Promise<"allowed" | "limited" | "unavailable"> {
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!serviceRoleKey || !process.env.NEXT_PUBLIC_SUPABASE_URL) return "unavailable";
+  const ingestionSecret = process.env.MARKETPULSE_INGESTION_SECRET;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!ingestionSecret || !supabaseUrl || !publishableKey) return "unavailable";
 
   const requesterAddress =
     request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim() ||
@@ -63,28 +64,29 @@ async function consumeAnalysisRateLimit(request: NextRequest): Promise<"allowed"
   if (!requesterAddress) return "unavailable";
 
   try {
-    const admin = createAdminClient();
-    const limits = [
-      { windowSeconds: 60, maxRequests: 4 },
-      { windowSeconds: 86_400, maxRequests: 30 },
-    ];
+    const limits = [60, 86_400].map((windowSeconds) => ({
+      windowSeconds,
+      maxRequests: windowSeconds === 60 ? 4 : 30,
+      rateKey: createHmac("sha256", ingestionSecret)
+        .update(`marketpulse:analysis:${windowSeconds}:${requesterAddress}`)
+        .digest("hex"),
+    }));
 
-    for (const limit of limits) {
-      const rateKey = createHmac("sha256", serviceRoleKey)
-        .update(`marketpulse:analysis:${limit.windowSeconds}:${requesterAddress}`)
-        .digest("hex");
-
-      const { data, error } = await admin.rpc("consume_marketpulse_analysis_limit", {
-        p_rate_key: rateKey,
-        p_window_seconds: limit.windowSeconds,
-        p_max_requests: limit.maxRequests,
-      });
-
-      if (error) return "unavailable";
-      if (data !== true) return "limited";
-    }
-
-    return "allowed";
+    const response = await fetch(new URL("/functions/v1/marketpulse-ingestion", supabaseUrl), {
+      method: "POST",
+      headers: {
+        apikey: publishableKey,
+        "Content-Type": "application/json",
+        "x-marketpulse-ingestion-secret": ingestionSecret,
+      },
+      body: JSON.stringify({ action: "analysis_rate_limit", limits }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) return "unavailable";
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== "object" || !("allowed" in payload)) return "unavailable";
+    return payload.allowed === true ? "allowed" : "limited";
   } catch {
     return "unavailable";
   }
