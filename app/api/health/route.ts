@@ -64,7 +64,7 @@ export async function GET() {
         "https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI,PCEPILFE",
         { headers: { Accept: "text/csv" }, cache: "no-store", signal: AbortSignal.timeout(8_000) },
       );
-      const header = response.ok ? (await response.text()).split(/\\r?\\n/, 1)[0] ?? "" : "";
+      const header = response.ok ? (await response.text()).split(/\r?\n/, 1)[0] ?? "" : "";
       beaApi = header.includes("PCEPI") && header.includes("PCEPILFE") ? "available" : "unavailable";
     } catch {
       beaApi = "unavailable";
