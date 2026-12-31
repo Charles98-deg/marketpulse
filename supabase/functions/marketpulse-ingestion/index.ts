@@ -134,7 +134,6 @@ async function ingest(): Promise<Response> {
       source_type: sourceTypeFor(id),
       source_url: sourceUrl,
       description: String(source.message ?? "MarketPulse primary-source feed."),
-      enabled: true,
     };
   }).filter((source: Record<string, unknown>) => source.id && source.source_url);
 
