@@ -53,6 +53,9 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
       publisher: calendar.source.publisher,
       status: "available",
       checkedAt: calendar.source.checkedAt,
+      message: calendar.source.mode === "snapshot"
+        ? "Live BLS calendar feed unavailable; using the official schedule snapshot last verified " + calendar.source.snapshotVerifiedAt + "."
+        : undefined,
     });
 
     for (const release of calendar.releases) {
@@ -63,7 +66,9 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         sourceType: "official_schedule",
         category: "Macro",
         title: release.title,
-        summary: "Scheduled publication listed in the official BLS release calendar. The report's actual values are not included in this schedule record.",
+        summary: calendar.source.mode === "snapshot"
+          ? "Scheduled publication listed in the official BLS schedule snapshot last verified " + calendar.source.snapshotVerifiedAt + ". The report's actual values are not included."
+          : "Scheduled publication listed in the official BLS release calendar. The report's actual values are not included in this schedule record.",
         publisher: release.publisher,
         publishedAt: null,
         eventAt: release.startsAt,
@@ -71,16 +76,24 @@ export async function assemblePrimarySourceFeed(): Promise<FeedAssembly> {
         receivedAt: calendar.source.checkedAt,
         state: "scheduled",
         verification: "confirmed",
-        verificationReason: "The scheduled release appears in the Bureau of Labor Statistics' official calendar.",
+        verificationReason: calendar.source.mode === "snapshot"
+          ? "The date and release time appear on the Bureau of Labor Statistics' official schedule page; this is a snapshot last verified " + calendar.source.snapshotVerifiedAt + "."
+          : "The scheduled release appears in the Bureau of Labor Statistics' official calendar.",
         affectedInstruments: release.affectedInstruments,
         facts: [
           "BLS lists this release for " + release.startsAt + ".",
           "This calendar record does not contain the release's actual, forecast or previous values.",
+          ...(calendar.source.mode === "snapshot"
+            ? ["The official schedule snapshot was last verified on " + calendar.source.snapshotVerifiedAt + "; re-check the linked publisher page before the event."]
+            : []),
         ],
         interpretation: "No market interpretation has been generated. After publication, compare the official result with a timestamped consensus source and observe market response.",
         uncertainty: [
           "No consensus forecast or provider is attached.",
           "No market-price, yield, dollar-index or volatility observations are connected.",
+          ...(calendar.source.mode === "snapshot"
+            ? ["The live BLS calendar feed is currently unavailable; verify the schedule against the linked official page before the release."]
+            : []),
         ],
         sourceUrl: release.sourceUrl,
         isIllustrative: false,
