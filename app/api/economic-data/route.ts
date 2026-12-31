@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { fetchBlsDataset } from "@/lib/sources/bls";
 
 export const runtime = "nodejs";
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 export const revalidate = 3600;
 
 export async function GET() {
