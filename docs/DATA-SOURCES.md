@@ -183,3 +183,14 @@ MarketPulse does not rehost, extract or redistribute these streams. Access, auth
 - MarketPulse reads the 2-year, 5-year, 10-year and 30-year par yields and computes the change in basis points versus the previous published Treasury observation.
 - The Treasury states that the curve is based on closing market bid prices and indicative quotations obtained at approximately 3:30 PM each business day. This is daily macro context, not an intraday quote and not proof of a reaction to a specific event.
 - The widget displays the observation's effective date and the source check time separately.
+
+
+## Secondary macro-data fallback
+
+When direct BLS or BEA server access is unavailable, MarketPulse can use the Federal Reserve Bank of St. Louis FRED CSV distribution of the same originating-agency series:
+
+- BLS-origin series: CPIAUCSL, UNRATE and PAYEMS.
+- BEA-origin PCE series: PCEPI and PCEPILFE.
+
+FRED is the immediate publisher in this fallback path; BLS and BEA remain the originating agencies. The interface must display the FRED attribution and must not describe these fallback observations as direct BLS or BEA API responses. The observations are monthly, may be published or revised after the originating agency's release, and are not intraday market data. Index levels must not be described as inflation rates.
+
