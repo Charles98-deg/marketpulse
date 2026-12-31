@@ -1,3 +1,4 @@
+import { blsProxyHeaders, blsProxyUrl } from "@/lib/sources/bls-proxy";
 export const BLS_CALENDAR_SOURCE = {
   publisher: "U.S. Bureau of Labor Statistics",
   feedUrl: "https://www.bls.gov/schedule/news_release/bls.ics",
@@ -175,9 +176,13 @@ export function parseBlsCalendar(
 }
 
 export async function fetchBlsCalendar(): Promise<BlsCalendar> {
-  const response = await fetch(BLS_CALENDAR_SOURCE.feedUrl, {
-    headers: { Accept: "text/calendar, text/plain;q=0.9" },
-    signal: AbortSignal.timeout(12_000),
+  const proxyUrl = blsProxyUrl("calendar");
+  const response = await fetch(proxyUrl ?? BLS_CALENDAR_SOURCE.feedUrl, {
+    headers: {
+      Accept: "text/calendar, text/plain;q=0.9",
+      ...(proxyUrl ? blsProxyHeaders() : {}),
+    },
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!response.ok) {
