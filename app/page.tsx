@@ -81,7 +81,7 @@ export default function Home() {
               <h1>Event intelligence terminal</h1>
               <p className="subheading">The context behind the move. Evidence first, interpretation second.</p>
             </div>
-            <div className="updated"><Clock3 size={12} /> Primary sources · 15-minute refresh target</div>
+            <div className="updated"><Clock3 size={12} /> Primary sources · auto-refresh every 5 minutes</div>
           </div>
 
           <section className="instrument-grid" aria-label="Instrument watchlist">
