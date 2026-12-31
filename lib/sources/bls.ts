@@ -295,7 +295,8 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     const isTransportFailure = error instanceof TypeError ||
       (error instanceof Error && (
         error.name === "AbortError" ||
-        error.message.startsWith("BLS request failed with HTTP ")
+        error.message.startsWith("BLS request failed with HTTP ") ||
+        error.message === "BLS did not return a successful response."
       ));
     if (!isTransportFailure) throw error;
     console.warn("[MarketPulse] BLS API unavailable; trying the FRED BLS-origin fallback.", detail);
