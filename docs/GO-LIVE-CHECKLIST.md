@@ -8,7 +8,7 @@
 ## 1. Application and release engineering
 
 - [x] Core event-intelligence application, source adapters, event details, source provenance, watchlist, saved events, private notes, account deletion and beta feedback are in the repository.
-- [x] Database migrations are versioned through `0011_fred_secondary_data_fallbacks.sql`.
+- [x] Database migrations are versioned through `0012_secure_ingestion_verifier.sql`.
 - [x] CI includes dependency audit, type-check, lint, tests and production build.
 - [x] CI uses `npm ci` against the committed lockfile.
 - [x] Baseline security response headers are configured.
@@ -30,7 +30,7 @@ Vercel administration is connected. Verified project `marketpulse` is linked to 
 
 ## 3. Supabase project, database and authentication
 
-A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been created in `ap-south-1`. All eleven migrations below are applied and recorded in Supabase migration history:
+A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been created in `ap-south-1`. All twelve migrations below are applied and recorded in Supabase migration history:
 
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_event_time_precision.sql`
@@ -42,12 +42,13 @@ A dedicated Supabase project `MarketPulse` (`rnwgimkezypzizfvvfhl`) has been cre
 8. `supabase/migrations/0008_beta_feedback.sql`
 9. `supabase/migrations/0009_ai_analysis_rate_limits.sql`  
 10. `supabase/migrations/0010_research_notes_rls_performance.sql`  
-11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`
+11. `supabase/migrations/0011_fred_secondary_data_fallbacks.sql`  
+12. `supabase/migrations/0012_secure_ingestion_verifier.sql`
 
 Use the Supabase SQL Editor or the Supabase CLI after linking the intended project. Review the SQL against the target project before applying it. Do not apply production migrations to an unrelated project.
 
 Then:
-- [x] Confirm all eleven migrations completed successfully and are recorded in migration history.
+- [x] Confirm all twelve migrations completed successfully and are recorded in migration history.
 - [x] Confirm RLS is enabled on all 15 public tables.
 - [ ] Confirm RLS is enabled on all user-owned tables.
 - [ ] Set the Supabase Site URL to the production URL.
