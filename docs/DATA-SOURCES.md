@@ -73,7 +73,11 @@ MarketPulse also consumes the BLS-published iCalendar feed:
 - The feed's `TZID=US-Eastern` values are converted to UTC on the server; the browser renders the resulting timestamp in the viewer's local timezone.
 - The calendar contains scheduled publication events, not surprise headlines or actual release values.
 - Event titles and scheduled times are attributed to BLS. The general BLS schedule is linked because the calendar record does not provide an individual release URL.
-- A calendar outage is shown as unavailable; no example dates are substituted.
+- When the live iCalendar feed is blocked, MarketPulse can display a bounded snapshot of the official BLS CPI and Employment Situation schedule pages. The current snapshot contains 2027 dates and is explicitly marked as a snapshot last verified on 2026-12-31; it is not represented as a live calendar feed.
+- CPI schedule: https://www.bls.gov/schedule/news_release/cpi.htm
+- Employment Situation schedule: https://www.bls.gov/schedule/news_release/empsit.htm
+- Snapshot records retain the BLS publisher, official schedule URL, scheduled Eastern time converted to UTC, and a warning to re-check the publisher page before the event.
+- A calendar outage without a verified snapshot is shown as unavailable; no illustrative dates are substituted.
 
 ## Active adapter: Federal Reserve monetary-policy RSS
 
