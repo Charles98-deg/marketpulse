@@ -219,8 +219,8 @@ async function fetchFredBlsDataset(): Promise<BlsDataset> {
     throw new Error("FRED fallback request failed with HTTP " + response.status + ".");
   }
 
-  const csv = (await response.text()).replace(/^\\uFEFF/, "");
-  const lines = csv.trim().split(/\\r?\\n/);
+  const csv = (await response.text()).replace(/^\uFEFF/, "");
+  const lines = csv.trim().split(/\r?\n/);
   if (lines.length < 2) throw new Error("FRED returned an empty economic series CSV.");
 
   const headers = lines[0].split(",").map((value) => value.trim());
@@ -234,7 +234,7 @@ async function fetchFredBlsDataset(): Promise<BlsDataset> {
 
   for (const line of lines.slice(1)) {
     const cells = line.split(",");
-    const match = /^(\\d{4})-(\\d{2})-01$/.exec(cells[dateIndex]?.trim() ?? "");
+    const match = /^(\d{4})-(\d{2})-01$/.exec(cells[dateIndex]?.trim() ?? "");
     if (!match) continue;
     const year = Number(match[1]);
     const month = Number(match[2]);
