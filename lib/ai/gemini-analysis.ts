@@ -1,6 +1,5 @@
 import { unstable_cache } from "next/cache";
 import { assemblePrimarySourceFeed } from "@/lib/intelligence/assemble-feed";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchOfacNoticeDetails } from "@/lib/sources/ofac-recent-actions";
 
 const GEMINI_MODEL = "gemini-3.8-flash";
@@ -51,6 +50,31 @@ type AnalysisInput = {
   verification: "confirmed" | "developing" | "unverified";
   verificationReason: string;
   uncertainty: string[];
+};
+
+
+type PersistableEvent = {
+  id: string;
+  sourceId: string;
+  sourceRecordId: string;
+  sourceType: string;
+  category: string;
+  title: string;
+  summary: string;
+  publisher: string;
+  publishedAt: string | null;
+  eventAt: string | null;
+  receivedAt: string | null;
+  state: string;
+  verification: "confirmed" | "developing" | "unverified";
+  verificationReason: string;
+  affectedInstruments: string[];
+  facts: string[];
+  interpretation: string;
+  uncertainty: string[];
+  sourceUrl: string;
+  isIllustrative: boolean;
+  eventTimePrecision?: "instant" | "date_only" | null;
 };
 
 type AnalysisResult =
@@ -355,7 +379,7 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
     ...cachedAnalysis,
     source: { ...cachedAnalysis.source, receivedAt: analysisEvent.receivedAt },
   };
-  const persistenceStatus = await persistPublicAnalysis(analysis, input, analysisEvent.receivedAt);
+  const persistenceStatus = await persistPublicAnalysis(analysis, input, analysisEvent.receivedAt, analysisEvent);
 
   return {
     status: "ready",
@@ -363,73 +387,74 @@ export async function analyzePublishedEvent(eventId: string): Promise<AnalysisRe
   };
 }
 
+
 async function persistPublicAnalysis(
   analysis: EventAnalysis,
   input: AnalysisInput,
   receivedAt: string | null,
+  event: PersistableEvent,
 ): Promise<"saved" | "not_configured" | "not_saved"> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return "not_configured";
-  }
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const ingestionSecret = process.env.MARKETPULSE_INGESTION_SECRET;
+  if (!supabaseUrl || !publishableKey || !ingestionSecret) return "not_configured";
 
   try {
-    const admin = createAdminClient();
-    const analysisKey = "public:" + input.id + ":" + GEMINI_MODEL + ":" + PROMPT_VERSION;
-    const { error } = await admin.from("ai_analyses").upsert(
-      {
-        analysis_key: analysisKey,
-        event_id: input.id,
-        user_id: null,
-        visibility: "public",
-        model_provider: "gemini",
-        model_name: GEMINI_MODEL,
-        prompt_version: PROMPT_VERSION,
-        evidence_refs: [{
-          source_id: input.sourceId,
-          source_record_id: input.sourceRecordId,
-          publisher: input.publisher,
-          published_at: input.publishedAt,
-          received_at: receivedAt,
-          source_url: input.sourceUrl,
-        }],
-        analysis: {
-          summary: analysis.summary,
-          whyItMayMatter: analysis.whyItMayMatter,
-          instrumentChannels: analysis.instrumentChannels,
-          uncertainties: analysis.uncertainties,
-          whatToWatch: analysis.whatToWatch,
-          marketConfirmation: analysis.marketConfirmation,
-          generatedAt: analysis.generatedAt,
-          source: analysis.source,
-        },
-        confidence: null,
+    const response = await fetch(new URL("/functions/v1/marketpulse-ingestion", supabaseUrl), {
+      method: "POST",
+      headers: {
+        apikey: publishableKey,
+        "Content-Type": "application/json",
+        "x-marketpulse-ingestion-secret": ingestionSecret,
       },
-      { onConflict: "analysis_key" },
-    );
-    return error ? "not_saved" : "saved";
+      body: JSON.stringify({
+        action: "store_analysis",
+        promptVersion: PROMPT_VERSION,
+        model: GEMINI_MODEL,
+        event,
+        analysis: {
+          ...analysis,
+          source: { ...analysis.source, receivedAt },
+        },
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) return "not_saved";
+    const payload: unknown = await response.json();
+    return isRecord(payload) && payload.saved === true ? "saved" : "not_saved";
   } catch {
     return "not_saved";
   }
 }
 
 export async function getStoredPublicAnalysis(eventId: string): Promise<EventAnalysis | null> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return null;
-  }
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const publishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!supabaseUrl || !publishableKey) return null;
 
   try {
-    const admin = createAdminClient();
-    const { data, error } = await admin
-      .from("ai_analyses")
-      .select("analysis,model_name,created_at")
-      .eq("event_id", eventId)
-      .eq("visibility", "public")
-      .is("user_id", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+    const url = new URL("/rest/v1/ai_analyses", supabaseUrl);
+    url.searchParams.set("select", "analysis,model_name,created_at");
+    url.searchParams.set("event_id", "eq." + eventId);
+    url.searchParams.set("visibility", "eq.public");
+    url.searchParams.set("user_id", "is.null");
+    url.searchParams.set("order", "created_at.desc");
+    url.searchParams.set("limit", "1");
 
-    if (error || !data || !isRecord(data.analysis)) return null;
+    const response = await fetch(url, {
+      headers: {
+        apikey: publishableKey,
+        Authorization: "Bearer " + publishableKey,
+      },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!response.ok) return null;
+    const rows: unknown = await response.json();
+    const data = Array.isArray(rows) ? rows[0] : null;
+    if (!isRecord(data) || !isRecord(data.analysis)) return null;
+
     const stored = data.analysis;
     const source = isRecord(stored.source) ? stored.source : null;
     if (!source) return null;
@@ -437,7 +462,9 @@ export async function getStoredPublicAnalysis(eventId: string): Promise<EventAna
     return {
       eventId,
       model: typeof data.model_name === "string" ? data.model_name : GEMINI_MODEL,
-      generatedAt: typeof stored.generatedAt === "string" ? stored.generatedAt : data.created_at,
+      generatedAt: typeof stored.generatedAt === "string"
+        ? stored.generatedAt
+        : typeof data.created_at === "string" ? data.created_at : new Date().toISOString(),
       summary: typeof stored.summary === "string" ? stored.summary : "",
       whyItMayMatter: typeof stored.whyItMayMatter === "string" ? stored.whyItMayMatter : "",
       instrumentChannels: Array.isArray(stored.instrumentChannels)
