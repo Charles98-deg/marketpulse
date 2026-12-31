@@ -102,9 +102,28 @@ describe("BLS economic data adapter", () => {
     await expect(fetchBlsDataset()).rejects.toThrow("missing series CES0000000001");
   });
 
-  it("rejects an upstream HTTP failure", async () => {
-    mockBlsResponse({}, 503);
+  it("uses the FRED BLS-origin fallback when the BLS transport is unavailable", async () => {
+    vi.stubEnv("BLS_REGISTRATION_KEY", "");
+    const fredCsv = [
+      "observation_date,CPIAUCSL,UNRATE,PAYEMS",
+      "2024-01-01,308.0,3.7,157000",
+      "2026-11-01,324.5,4.2,159000",
+    ].join("\\n");
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response(fredCsv, {
+        status: 200,
+        headers: { "Content-Type": "text/csv" },
+      }));
+    vi.stubGlobal("fetch", fetchMock);
 
-    await expect(fetchBlsDataset()).rejects.toThrow("HTTP 503");
+    const dataset = await fetchBlsDataset();
+
+    expect(dataset.source.publisher).toContain("FRED");
+    expect(dataset.source.endpointVersion).toBe("fred-csv");
+    expect(dataset.series[0].latest?.value).toBe(324.5);
+    expect(dataset.series[1].latest?.value).toBe(4.2);
+    expect(dataset.series[2].latest?.value).toBe(159000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
