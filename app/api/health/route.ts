@@ -71,6 +71,27 @@ export async function GET() {
     }
   }
 
+  let ingestion: CheckState = "not_configured";
+  if (supabaseUrl && publishableKey && process.env.MARKETPULSE_INGESTION_SECRET) {
+    try {
+      const response = await fetch(
+        new URL("/functions/v1/marketpulse-ingestion", supabaseUrl),
+        {
+          method: "GET",
+          headers: {
+            apikey: publishableKey,
+            "x-marketpulse-ingestion-secret": process.env.MARKETPULSE_INGESTION_SECRET,
+          },
+          cache: "no-store",
+          signal: AbortSignal.timeout(8_000),
+        },
+      );
+      ingestion = response.ok ? "available" : "unavailable";
+    } catch {
+      ingestion = "unavailable";
+    }
+  }
+
   const checks = {
     auth: supabaseUrl && publishableKey ? "configured" as CheckState : "not_configured" as CheckState,
     database,
@@ -80,21 +101,19 @@ export async function GET() {
     workspaceSchema,
     gemini: process.env.GEMINI_API_KEY ? "configured" as CheckState : "not_configured" as CheckState,
     beaApi,
-    ingestion: process.env.MARKETPULSE_INGESTION_SECRET && serverDatabase === "connected"
-      ? "configured" as CheckState
-      : "not_configured" as CheckState,
+    ingestion,
   };
 
   const blockers: string[] = [];
   if (checks.auth !== "configured") blockers.push("Supabase browser authentication is not configured.");
   if (checks.database !== "connected") blockers.push("Supabase public database connection is not healthy.");
-  if (checks.serverDatabase !== "connected") blockers.push("Supabase server-side service-role access is not configured or healthy; private workspace and ingestion writes are unavailable.");
+  if (checks.serverDatabase !== "connected") blockers.push("Vercel server-side database access is not configured; private workspace, feedback and AI-analysis persistence remain unavailable.");
   if (checks.feedbackSchema !== "available") blockers.push("Supabase migration 0008 (beta feedback) is not applied or is unavailable to the server.");
   if (checks.analysisRateLimit !== "available") blockers.push("Supabase migration 0009 (AI analysis rate limits) is not available to the server.");
   if (checks.workspaceSchema !== "available") blockers.push("Supabase migration 0006 (private research workspace) is not available to the server.");
   if (checks.gemini !== "configured") blockers.push("Gemini AI analysis is not configured.");
   if (checks.beaApi !== "configured" && checks.beaApi !== "available") blockers.push("Neither direct BEA API access nor the FRED PCE fallback is available.");
-  if (checks.ingestion !== "configured") blockers.push("Scheduled source ingestion is not configured.");
+  if (checks.ingestion !== "available") blockers.push("The protected Supabase ingestion Edge Function is not configured or healthy.");
 
   const readyForBeta = blockers.length === 0;
 
