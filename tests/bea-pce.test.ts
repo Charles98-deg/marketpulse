@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { parseBeaPceResponse } from "../lib/sources/bea";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchBeaPceDataset, parseBeaPceResponse } from "../lib/sources/bea";
 
 const payload = {
   BEAAPI: {
@@ -42,6 +42,12 @@ const payload = {
   },
 };
 
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
 describe("BEA PCE adapter", () => {
   it("keeps headline and core PCE observations in their own series", () => {
     const series = parseBeaPceResponse(payload);
@@ -59,6 +65,28 @@ describe("BEA PCE adapter", () => {
     });
     expect(series[0].observations).toHaveLength(2);
     expect(series[1].observations).toHaveLength(2);
+  });
+
+
+  it("uses the FRED secondary distribution when the direct BEA key is absent", async () => {
+    vi.stubEnv("BEA_API_KEY", "");
+    const csv = [
+      "observation_date,PCEPI,PCEPILFE",
+      "2026-10-01,132.500,131.400",
+      "2026-11-01,132.847,131.710",
+    ].join("\n");
+    const fetchMock = vi.fn().mockResolvedValue(new Response(csv, {
+      status: 200,
+      headers: { "Content-Type": "text/csv" },
+    }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const dataset = await fetchBeaPceDataset();
+
+    expect(dataset.source.publisher).toContain("FRED");
+    expect(dataset.series[0].latest?.value).toBe(132.847);
+    expect(dataset.series[1].latest?.value).toBe(131.71);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("rejects a malformed BEA response", () => {
