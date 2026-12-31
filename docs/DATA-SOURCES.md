@@ -87,7 +87,7 @@ MarketPulse also consumes the BLS-published iCalendar feed:
 - An item is labelled official-source confirmed only because it appears in the Board's own RSS feed. This does not verify external claims or prove market impact.
 - The feed is a bounded publisher feed, not a comprehensive breaking-news service and not a low-latency institutional squawk.
 
-## BEA PCE adapter (implemented; API key pending)
+## BEA PCE adapter with FRED secondary fallback
 
 The BEA connector is implemented for the National Income and Product Accounts (NIPA) dataset, Table `T20304` — Table 2.3.4, *Price Indexes for Personal Consumption Expenditures by Major Type of Product*.
 
@@ -99,11 +99,11 @@ The BEA connector is implemented for the National Income and Product Accounts (N
 - Official reference: https://www.bea.gov/data/personal-consumption-expenditures-price-index
 - API documentation: https://apps.bea.gov/api/_pdf/bea_web_service_api_user_guide.pdf
 - Endpoint: `GET /api/bea-pce`
-- Required server-side key: `BEA_API_KEY`.
+- Optional server-side key: `BEA_API_KEY`. When configured, MarketPulse prefers the direct BEA API. When absent or the BEA request is unavailable, it falls back to the FRED CSV distribution of BEA-origin `PCEPI` and `PCEPILFE` series.
 - The adapter requests a bounded two-year monthly window and only the two configured line numbers.
 - Refresh target: one hour. BEA advises clients to respect release schedules, avoid retrieving unchanged data unnecessarily, and handle HTTP 429 throttling with the Retry-After interval.
 - The panel displays index levels, not monthly or annual inflation rates. It does not infer percentage changes or consensus surprises from the index without a separately verified calculation contract.
-- No PCE values are shown until the key is configured and the response passes validation.
+- FRED fallback values are explicitly attributed to the Federal Reserve Bank of St. Louis and described as secondary-distributed BEA-origin observations. Index levels are not inflation rates.
 
 ## Market reference widgets (display-only)
 
@@ -138,7 +138,7 @@ These feeds include the original release title, publisher publication timestamp,
 - Connector: `lib/sources/bea-news.ts`
 - The adapter filters the `Personal Income and Outlays` item and retains its title, publisher timestamp, official BEA article URL, summary, current/previous personal-income percent changes, PCE spending percent change and dollar change, and next-release date.
 - Endpoint integration: unified `GET /api/events` and protected `POST /api/ingest`.
-- The RSS item does **not** provide headline or core PCE price-index inflation rates. MarketPulse labels that missing information explicitly. The separate BEA NIPA PCE index adapter requires `BEA_API_KEY`.
+- The RSS item does **not** provide headline or core PCE price-index inflation rates. MarketPulse labels that missing information explicitly. The separate BEA NIPA PCE index adapter prefers `BEA_API_KEY` and falls back to FRED's BEA-origin PCE index series when the direct key is unavailable.
 
 ## Official live media links
 
