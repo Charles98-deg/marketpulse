@@ -1,3 +1,4 @@
+import { blsProxyHeaders, blsProxyUrl } from "@/lib/sources/bls-proxy";
 export const BLS_SOURCE = {
   id: "bls-public-data-api",
   publisher: "U.S. Bureau of Labor Statistics",
@@ -125,7 +126,8 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
   const startYear = endYear - 2;
   const registrationKey = process.env.BLS_REGISTRATION_KEY;
   const endpointVersion = registrationKey ? "v2" : "v1";
-  const endpoint = `${BLS_SOURCE.endpoint}/${endpointVersion}/timeseries/data/`;
+  const proxyUrl = blsProxyUrl("series");
+  const endpoint = proxyUrl ?? `${BLS_SOURCE.endpoint}/${endpointVersion}/timeseries/data/`;
 
   const requestBody: Record<string, unknown> = {
     seriesid: BLS_SOURCE.series.map((series) => series.id),
@@ -136,7 +138,11 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
 
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      ...(proxyUrl ? blsProxyHeaders() : {}),
+    },
     body: JSON.stringify(requestBody),
     signal: AbortSignal.timeout(12_000),
   });
