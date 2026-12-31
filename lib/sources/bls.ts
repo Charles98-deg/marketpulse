@@ -292,12 +292,7 @@ export async function fetchBlsDataset(): Promise<BlsDataset> {
     return await fetchBlsDatasetFromBls();
   } catch (error) {
     const detail = error instanceof Error ? error.message : "Unknown BLS API error.";
-    const isKnownDataContractFailure = error instanceof Error && (
-      error.message === "Invalid series ID" ||
-      error.message.startsWith("BLS response is missing series ")
-    );
-    if (isKnownDataContractFailure) throw error;
-    console.warn("[MarketPulse] BLS API unavailable; trying the FRED BLS-origin fallback.", detail);
+    console.warn("[MarketPulse] BLS API unavailable or invalid; trying the FRED BLS-origin fallback.", detail);
     return fetchFredBlsDataset();
   }
 }
